@@ -3,6 +3,12 @@
 Platform web komunitas chord gitar — Tubes PBO.
 **Frontend:** React + Vite + Tailwind CSS · **Backend:** Java Spring Boot · **DB:** MySQL · **API:** REST + JWT
 
+| Nama | NIM |
+| Moch Bagja fadillah | 607062500023||
+| Tarangga Untara | 607062500018 |  |
+| Alfina Dwi Hidayati | 607062500026 |
+
+
 ## Menjalankan
 
 ```bash
