@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
 import SearchField from '../../components/search/SearchField.jsx'
 import SongCover from '../../components/song/SongCover.jsx'
+import SelectDropdown from '../../components/ui/SelectDropdown.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { genreService } from '../../services/genreService.js'
 import { songService } from '../../services/songService.js'
@@ -109,38 +110,25 @@ export default function SongLibraryPage() {
           />
 
           <div className="flex gap-2.5 sm:gap-3">
-            <label className="relative flex h-[40px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-3.5 transition-colors focus-within:border-app-accent/70 sm:h-[48px] sm:w-[170px] sm:flex-none sm:px-4">
-              <select
-                value={genre}
-                onChange={(event) => setGenre(event.target.value)}
-                className="w-full appearance-none bg-transparent pr-5 text-[12px] text-app-text outline-none sm:text-[13px]"
-              >
-                <option value={ALL_GENRES} className="bg-app-card">
-                  Genre
-                </option>
-                {genres.map((item) => (
-                  <option key={item} value={item} className="bg-app-card">
-                    {item}
-                  </option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-4 text-[13px] text-app-muted">▾</span>
-            </label>
+            <SelectDropdown
+              value={genre}
+              onChange={setGenre}
+              options={[
+                { value: ALL_GENRES, label: 'All Genres' },
+                ...genres.map((item) => ({ value: item, label: item })),
+              ]}
+              className="flex-1 sm:w-[170px] sm:flex-none"
+              buttonClassName="h-[40px] rounded-[10px] border border-app-border/60 bg-app-card px-3.5 text-[12px] hover:border-app-border sm:h-[48px] sm:px-4 sm:text-[13px]"
+            />
 
-            <label className="relative flex h-[40px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-3.5 transition-colors focus-within:border-app-accent/70 sm:h-[48px] sm:w-[195px] sm:flex-none sm:px-4">
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-                className="w-full appearance-none bg-transparent pr-5 text-[12px] text-app-text outline-none sm:text-[13px]"
-              >
-                {SORTS.map((item) => (
-                  <option key={item} value={item} className="bg-app-card">
-                    {item}
-                  </option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-4 text-[13px] text-app-muted">▾</span>
-            </label>
+            <SelectDropdown
+              value={sort}
+              onChange={setSort}
+              options={SORTS}
+              align="right"
+              className="flex-1 sm:w-[195px] sm:flex-none"
+              buttonClassName="h-[40px] rounded-[10px] border border-app-border/60 bg-app-card px-3.5 text-[12px] hover:border-app-border sm:h-[48px] sm:px-4 sm:text-[13px]"
+            />
           </div>
         </div>
 

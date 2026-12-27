@@ -4,6 +4,7 @@ import PageShell from '../../components/layout/PageShell.jsx'
 import PlaybackPanel from '../../components/song/PlaybackPanel.jsx'
 import ReportSongModal from '../../components/song/ReportSongModal.jsx'
 import SongCover from '../../components/song/SongCover.jsx'
+import SelectDropdown from '../../components/ui/SelectDropdown.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { getErrorMessage } from '../../services/api.js'
@@ -287,22 +288,13 @@ export default function SongDetailPage() {
                 <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
                   CAPO
                 </p>
-                <label className="relative mt-1.5 block h-[30px] w-[112px]">
-                  <select
-                    value={capo}
-                    onChange={(event) => setCapo(Number(event.target.value))}
-                    className="h-[30px] w-full appearance-none rounded-[8px] bg-app-elevated px-3 text-[11px] leading-[30px] text-app-text outline-none transition-colors hover:bg-[#333333]"
-                  >
-                    {CAPO_OPTIONS.map((item, index) => (
-                      <option key={item} value={index} className="bg-app-elevated">
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute right-2.5 top-[6px] text-[11px] text-app-text">
-                    ▾
-                  </span>
-                </label>
+                <SelectDropdown
+                  value={capo}
+                  onChange={(val) => setCapo(Number(val))}
+                  options={CAPO_OPTIONS.map((item, index) => ({ value: index, label: item }))}
+                  className="mt-1.5 w-[118px]"
+                  buttonClassName="h-[30px] rounded-[8px] border border-transparent bg-app-elevated px-3 text-[11px] hover:bg-[#333333]"
+                />
               </div>
 
               <div>
@@ -354,9 +346,13 @@ export default function SongDetailPage() {
                       + Playlist
                     </button>
                     {openMenu && (
-                      <div className="animate-dropdown-enter absolute right-0 top-[28px] z-30 w-[210px] rounded-[10px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40">
+                      <div className="animate-dropdown-enter absolute right-0 top-[30px] z-30 w-[224px] overflow-hidden rounded-[12px] border border-white/10 bg-[#1e1e1e] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-black/40">
+                        <p className="px-2.5 pb-1.5 pt-1 font-mono text-[9px] font-bold tracking-[0.08em] text-app-muted">
+                          ADD TO PLAYLIST
+                        </p>
+                        <div className="mb-1 h-px w-full bg-white/[0.08]" />
                         {playlists.length === 0 ? (
-                          <p className="px-2.5 py-2 text-[11px] leading-[16px] text-app-muted">
+                          <p className="px-2.5 py-2.5 text-[12px] leading-[16px] text-app-muted">
                             Belum ada playlist.
                           </p>
                         ) : (
@@ -365,9 +361,10 @@ export default function SongDetailPage() {
                               key={item.id}
                               type="button"
                               onClick={() => addToPlaylist(item.id, item.title)}
-                              className="block w-full truncate rounded-[8px] px-2.5 py-2 text-left text-[12px] leading-[18px] text-app-text transition-colors hover:bg-app-elevated"
+                              className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-[12.5px] font-medium leading-[18px] text-app-text/90 transition-colors hover:bg-white/[0.07] hover:text-app-accent"
                             >
-                              {item.title}
+                              <span className="text-[13px] text-app-accent">+</span>
+                              <span className="truncate">{item.title}</span>
                             </button>
                           ))
                         )}

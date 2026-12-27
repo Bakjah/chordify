@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
 import SongCover from '../../components/song/SongCover.jsx'
+import SelectDropdown from '../../components/ui/SelectDropdown.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
 import { genreService } from '../../services/genreService.js'
@@ -325,58 +326,57 @@ export default function EditSongPage() {
                   <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-key">
                     Original key
                   </label>
-                  <div className="relative">
-                    <select id="edit-key" className={`${FIELD} appearance-none pr-8`} value={form.key} onChange={update('key')}>
-                      <option value="">Choose a key</option>
-                      {keyOptions.map((key) => (
-                        <option key={key} value={key}>{key}</option>
-                      ))}
-                    </select>
-                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
-                  </div>
+                  <SelectDropdown
+                    id="edit-key"
+                    value={form.key}
+                    onChange={(val) => setForm((prev) => ({ ...prev, key: val }))}
+                    options={keyOptions}
+                    placeholder="Choose a key"
+                    buttonClassName={FIELD}
+                  />
                 </div>
 
                 <div>
                   <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-capo">
                     Capo
                   </label>
-                  <div className="relative">
-                    <select id="edit-capo" className={`${FIELD} appearance-none pr-8`} value={form.capo} onChange={update('capo')}>
-                      {CAPO_OPTIONS.map((value) => (
-                        <option key={value} value={value}>{value === 0 ? 'No capo' : `Capo ${value}`}</option>
-                      ))}
-                    </select>
-                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
-                  </div>
+                  <SelectDropdown
+                    id="edit-capo"
+                    value={form.capo}
+                    onChange={(val) => setForm((prev) => ({ ...prev, capo: Number(val) }))}
+                    options={CAPO_OPTIONS.map((value) => ({
+                      value,
+                      label: value === 0 ? 'No capo' : `Capo ${value}`,
+                    }))}
+                    buttonClassName={FIELD}
+                  />
                 </div>
 
                 <div>
                   <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-genre">
                     Genre
                   </label>
-                  <div className="relative">
-                    <select id="edit-genre" className={`${FIELD} appearance-none pr-8`} value={form.genre} onChange={update('genre')}>
-                      <option value="">Choose a genre</option>
-                      {genreOptions.map((genre) => (
-                        <option key={genre} value={genre}>{genre}</option>
-                      ))}
-                    </select>
-                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
-                  </div>
+                  <SelectDropdown
+                    id="edit-genre"
+                    value={form.genre}
+                    onChange={(val) => setForm((prev) => ({ ...prev, genre: val }))}
+                    options={genreOptions}
+                    placeholder="Choose a genre"
+                    buttonClassName={FIELD}
+                  />
                 </div>
 
                 <div>
                   <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-difficulty">
                     Difficulty
                   </label>
-                  <div className="relative">
-                    <select id="edit-difficulty" className={`${FIELD} appearance-none pr-8`} value={form.difficulty} onChange={update('difficulty')}>
-                      {DIFFICULTY_OPTIONS.map((level) => (
-                        <option key={level} value={level}>{level}</option>
-                      ))}
-                    </select>
-                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
-                  </div>
+                  <SelectDropdown
+                    id="edit-difficulty"
+                    value={form.difficulty}
+                    onChange={(val) => setForm((prev) => ({ ...prev, difficulty: val }))}
+                    options={DIFFICULTY_OPTIONS}
+                    buttonClassName={FIELD}
+                  />
                 </div>
               </div>
             </section>

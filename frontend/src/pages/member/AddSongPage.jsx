@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
 import SongCover from '../../components/song/SongCover.jsx'
+import SelectDropdown from '../../components/ui/SelectDropdown.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
 import { genreService } from '../../services/genreService.js'
@@ -187,71 +188,41 @@ export default function AddSongPage() {
                 <label className={LABEL_CLASS} htmlFor="song-genre">
                   Genre
                 </label>
-                <div className="relative">
-                  <select
-                    id="song-genre"
-                    className={`${FIELD_CLASS} appearance-none pr-8`}
-                    value={form.genre}
-                    onChange={update('genre')}
-                  >
-                    <option value="">Choose a genre</option>
-                    {genres.map((genre) => (
-                      <option key={genre} value={genre}>
-                        {genre}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute right-3 top-[17px] text-[12px] text-app-muted">
-                    ▾
-                  </span>
-                </div>
+                <SelectDropdown
+                  id="song-genre"
+                  value={form.genre}
+                  onChange={(val) => setForm((prev) => ({ ...prev, genre: val }))}
+                  options={genres}
+                  placeholder="Choose a genre"
+                  buttonClassName={FIELD_CLASS}
+                />
               </div>
 
               <div>
                 <label className={LABEL_CLASS} htmlFor="song-key">
                   Original key
                 </label>
-                <div className="relative">
-                  <select
-                    id="song-key"
-                    className={`${FIELD_CLASS} appearance-none pr-8`}
-                    value={form.key}
-                    onChange={update('key')}
-                  >
-                    <option value="">Choose a key</option>
-                    {KEY_OPTIONS.map((key) => (
-                      <option key={key} value={key}>
-                        {key}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute right-3 top-[17px] text-[12px] text-app-muted">
-                    ▾
-                  </span>
-                </div>
+                <SelectDropdown
+                  id="song-key"
+                  value={form.key}
+                  onChange={(val) => setForm((prev) => ({ ...prev, key: val }))}
+                  options={KEY_OPTIONS}
+                  placeholder="Choose a key"
+                  buttonClassName={FIELD_CLASS}
+                />
               </div>
 
               <div>
                 <label className={LABEL_CLASS} htmlFor="song-difficulty">
                   Difficulty
                 </label>
-                <div className="relative">
-                  <select
-                    id="song-difficulty"
-                    className={`${FIELD_CLASS} appearance-none pr-8`}
-                    value={form.difficulty}
-                    onChange={update('difficulty')}
-                  >
-                    {DIFFICULTY_OPTIONS.map((level) => (
-                      <option key={level} value={level}>
-                        {level}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute right-3 top-[17px] text-[12px] text-app-muted">
-                    ▾
-                  </span>
-                </div>
+                <SelectDropdown
+                  id="song-difficulty"
+                  value={form.difficulty}
+                  onChange={(val) => setForm((prev) => ({ ...prev, difficulty: val }))}
+                  options={DIFFICULTY_OPTIONS}
+                  buttonClassName={FIELD_CLASS}
+                />
               </div>
             </div>
 

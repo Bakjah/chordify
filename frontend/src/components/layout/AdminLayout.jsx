@@ -11,7 +11,7 @@ const ADMIN_TRAILS = {
 }
 
 const MENU_ITEM =
-  'flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-[12px] font-semibold leading-[18px] text-app-text transition-colors hover:bg-app-elevated'
+  'flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[12.5px] font-medium leading-[18px] text-app-text/90 transition-colors hover:bg-white/[0.07] hover:text-app-text'
 
 export default function AdminLayout() {
   const { pathname } = useLocation()
@@ -242,26 +242,35 @@ export default function AdminLayout() {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="animate-dropdown-enter absolute right-0 top-[46px] z-40 w-[220px] rounded-[12px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40"
+                    className="animate-dropdown-enter absolute right-0 top-[44px] z-40 w-[236px] overflow-hidden rounded-[12px] border border-white/10 bg-[#1e1e1e] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-black/40"
                   >
-                    <div className="px-2.5 py-2">
-                      <p className="truncate text-[13px] font-semibold leading-[18px] text-app-text">
-                        {user?.username}
-                      </p>
-                      <p className="truncate text-[11px] leading-[16px] text-app-muted">
-                        {user?.email}
-                      </p>
+                    <div className="flex items-center gap-2.5 rounded-[8px] bg-white/[0.03] px-3 py-2.5">
+                      <div className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-app-accent/15 text-[13px] font-bold text-app-accent">
+                        {initial}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13px] font-semibold leading-[18px] text-app-text">
+                          {user?.username}
+                        </p>
+                        <p className="truncate text-[11px] leading-[15px] text-app-muted">
+                          {user?.email}
+                        </p>
+                      </div>
                     </div>
-                    <div className="my-1 h-px w-full bg-app-border/80" />
+                    <div className="my-1.5 h-px w-full bg-white/[0.08]" />
                     <button
                       type="button"
                       role="menuitem"
                       onClick={() => go(ROUTES.NOTIFICATIONS)}
                       className={MENU_ITEM}
                     >
-                      Notifications
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-app-muted" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                      </svg>
+                      <span>Notifications</span>
                       {unread > 0 && (
-                        <span className="ml-auto rounded-full bg-[#ef4444] px-1.5 text-[10px] font-bold leading-[16px] text-white">
+                        <span className="ml-auto rounded-full bg-[#ef4444] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                           {unread}
                         </span>
                       )}
@@ -272,16 +281,25 @@ export default function AdminLayout() {
                       onClick={() => go(ROUTES.PROFILE(user?.username))}
                       className={MENU_ITEM}
                     >
-                      My Profile
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-app-muted" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                      </svg>
+                      <span>My Profile</span>
                     </button>
-                    <div className="my-1 h-px w-full bg-app-border/80" />
+                    <div className="my-1.5 h-px w-full bg-white/[0.08]" />
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className={MENU_ITEM}
+                      className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[12.5px] font-medium leading-[18px] text-[#f87171] transition-colors hover:bg-[#ef4444]/10 hover:text-[#ef4444]"
                     >
-                      Log out
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                      <span>Log out</span>
                     </button>
                   </div>
                 )}
