@@ -75,11 +75,11 @@ export default function SongCarousel({ title, action, children }) {
         </div>
       </div>
 
-      {/* Padding kanan halaman dikembalikan di dalam track supaya baris kartu
-          bisa menjulang sampai tepi kanan layar. */}
+      {/* Padding internal + negative margin menjaga alignment tetap rata
+          sekaligus memberi ruang agar kartu yang scale/hover tidak terpotong. */}
       <div
         ref={trackRef}
-        className="no-scrollbar mt-2.5 flex gap-3 overflow-x-auto scroll-smooth pb-2 pt-0.5 sm:mt-3 sm:gap-5"
+        className="no-scrollbar -mx-2 mt-1 flex gap-3 overflow-x-auto scroll-smooth px-2 py-3 sm:mt-1.5 sm:gap-5"
       >
         {children}
       </div>
