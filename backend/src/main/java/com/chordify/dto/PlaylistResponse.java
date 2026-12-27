@@ -15,6 +15,7 @@ public record PlaylistResponse(
         String description,
         int songs,
         String artwork,
+        String cover,
         LocalDateTime createdAt) {
 
     public static PlaylistResponse from(Playlist playlist, int songs) {
@@ -24,6 +25,7 @@ public record PlaylistResponse(
                 playlist.getDescription(),
                 songs,
                 playlist.getArtworkColor(),
+                playlist.getCoverPath(),
                 playlist.getCreatedAt());
     }
 }

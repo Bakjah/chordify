@@ -18,6 +18,15 @@ export const libraryService = {
     api.post(`/library/playlists/${id}/songs/${songId}`).then((r) => r.data),
   removeSongFromPlaylist: (id, songId) =>
     api.delete(`/library/playlists/${id}/songs/${songId}`).then((r) => r.data),
+  uploadPlaylistCover: (id, file) => {
+    const data = new FormData()
+    data.append('file', file)
+    return api
+      .post(`/library/playlists/${id}/cover`, data, { headers: { 'Content-Type': undefined } })
+      .then((r) => r.data)
+  },
+  removePlaylistCover: (id) =>
+    api.delete(`/library/playlists/${id}/cover`).then(() => undefined),
 
   // --- Riwayat lagu yang terakhir dilihat ---
   history: (limit = 20) => api.get('/library/history', { params: { limit } }).then((r) => r.data),

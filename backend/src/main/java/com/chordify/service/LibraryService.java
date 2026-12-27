@@ -1,11 +1,14 @@
 package com.chordify.service;
 
 import com.chordify.contract.CollectionEntry;
+import com.chordify.contract.MediaStorage;
 import com.chordify.dto.LibrarySongResponse;
+import com.chordify.dto.MediaResponse;
 import com.chordify.dto.PlaylistRequest;
 import com.chordify.dto.PlaylistResponse;
 import com.chordify.dto.SetlistRequest;
 import com.chordify.dto.SetlistResponse;
+import com.chordify.dto.StoredMedia;
 import com.chordify.exception.ApiException;
 import com.chordify.model.Favorite;
 import com.chordify.model.Playlist;
@@ -50,6 +53,7 @@ public class LibraryService {
     private final SetlistRepository setlistRepository;
     private final SetlistSongRepository setlistSongRepository;
     private final SongHistoryRepository songHistoryRepository;
+    private final MediaStorage mediaStorage;
 
     public LibraryService(UserRepository userRepository,
                           SongRepository songRepository,
@@ -58,7 +62,8 @@ public class LibraryService {
                           PlaylistSongRepository playlistSongRepository,
                           SetlistRepository setlistRepository,
                           SetlistSongRepository setlistSongRepository,
-                          SongHistoryRepository songHistoryRepository) {
+                          SongHistoryRepository songHistoryRepository,
+                          MediaStorage mediaStorage) {
         this.userRepository = userRepository;
         this.songRepository = songRepository;
         this.favoriteRepository = favoriteRepository;
@@ -67,6 +72,7 @@ public class LibraryService {
         this.setlistRepository = setlistRepository;
         this.setlistSongRepository = setlistSongRepository;
         this.songHistoryRepository = songHistoryRepository;
+        this.mediaStorage = mediaStorage;
     }
 
     // ---------------------------------------------------------------- favorit
@@ -127,9 +133,41 @@ public class LibraryService {
     @Transactional
     public void deletePlaylist(Long userId, Long playlistId) {
         Playlist playlist = requirePlaylist(userId, playlistId);
+        String previousCover = playlist.getCoverPath();
         playlistSongRepository.findByPlaylistIdOrderByPositionAsc(playlist.getId())
                 .forEach(playlistSongRepository::delete);
         playlistRepository.delete(playlist);
+        mediaStorage.delete(previousCover);
+    }
+
+    /** Mengunggah atau mengganti foto cover playlist milik sendiri. */
+    @Transactional
+    public MediaResponse attachPlaylistCover(Long userId,
+                                             Long playlistId,
+                                             String filename,
+                                             String contentType,
+                                             byte[] content) {
+        Playlist playlist = requirePlaylist(userId, playlistId);
+        String previous = playlist.getCoverPath();
+        StoredMedia stored = mediaStorage.store("covers", filename, contentType, content);
+
+        playlist.setCoverPath(stored.url());
+        playlistRepository.save(playlist);
+
+        if (previous != null && !previous.equals(stored.url())) {
+            mediaStorage.delete(previous);
+        }
+        return MediaResponse.from(stored);
+    }
+
+    /** Menghapus foto cover playlist milik sendiri. */
+    @Transactional
+    public void removePlaylistCover(Long userId, Long playlistId) {
+        Playlist playlist = requirePlaylist(userId, playlistId);
+        String previous = playlist.getCoverPath();
+        playlist.setCoverPath(null);
+        playlistRepository.save(playlist);
+        mediaStorage.delete(previous);
     }
 
     /** Lagu-lagu di dalam sebuah playlist, menurut urutan member. */

@@ -17,6 +17,10 @@ export const storage = {
     store.setItem(TOKEN_KEY, token)
     store.setItem(USER_KEY, JSON.stringify(user))
   },
+  updateUser(user) {
+    const store = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
+    store.setItem(USER_KEY, JSON.stringify(user))
+  },
   getToken() {
     return read(TOKEN_KEY)
   },

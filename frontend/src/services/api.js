@@ -9,6 +9,15 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = storage.getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
+  // Untuk FormData (upload foto/audio), hapus Content-Type JSON bawaan supaya
+  // browser otomatis mengirim multipart/form-data lengkap dengan boundary-nya.
+  if (config.data instanceof FormData) {
+    if (typeof config.headers.delete === 'function') {
+      config.headers.delete('Content-Type')
+    } else {
+      delete config.headers['Content-Type']
+    }
+  }
   return config
 })
 

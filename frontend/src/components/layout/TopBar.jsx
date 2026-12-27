@@ -142,9 +142,13 @@ export default function TopBar({ onOpenMenu }) {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label="Menu akun"
-                className="flex size-[34px] items-center justify-center rounded-full border border-app-border/60 bg-app-elevated transition-all duration-150 hover:border-app-accent/60 hover:bg-app-card active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent sm:size-[38px]"
+                className="flex size-[34px] items-center justify-center overflow-hidden rounded-full border border-app-border/60 bg-app-elevated transition-all duration-150 hover:border-app-accent/60 hover:bg-app-card active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent sm:size-[38px]"
               >
-                <span className="text-[13px] font-bold text-app-accent sm:text-[14px]">{initial}</span>
+                {user.profilePhotoUrl ? (
+                  <img src={user.profilePhotoUrl} alt={user.username} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="text-[13px] font-bold text-app-accent sm:text-[14px]">{initial}</span>
+                )}
               </button>
 
               {menuOpen && (
@@ -153,8 +157,12 @@ export default function TopBar({ onOpenMenu }) {
                   className="animate-dropdown-enter absolute right-0 top-[44px] z-40 w-[236px] overflow-hidden rounded-[12px] border border-white/10 bg-[#1e1e1e] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-black/40"
                 >
                   <div className="flex items-center gap-2.5 rounded-[8px] bg-white/[0.03] px-3 py-2.5">
-                    <div className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-app-accent/15 text-[13px] font-bold text-app-accent">
-                      {initial}
+                    <div className="flex size-[32px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-app-accent/15 text-[13px] font-bold text-app-accent">
+                      {user.profilePhotoUrl ? (
+                        <img src={user.profilePhotoUrl} alt={user.username} className="h-full w-full object-cover" />
+                      ) : (
+                        initial
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-semibold leading-[18px] text-app-text">

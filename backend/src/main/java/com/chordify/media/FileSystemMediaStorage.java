@@ -43,7 +43,7 @@ public class FileSystemMediaStorage implements MediaStorage {
     @Override
     public StoredMedia store(String namespace, String filename, String contentType, byte[] content) {
         String extension = extensionOf(filename);
-        if ("covers".equals(namespace)) {
+        if ("covers".equals(namespace) || "avatars".equals(namespace)) {
             if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
                 throw new ApiException(
                         HttpStatus.BAD_REQUEST,

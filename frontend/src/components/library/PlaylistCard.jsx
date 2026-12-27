@@ -1,21 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
+import SongCover from '../song/SongCover.jsx'
 
-// Kartu playlist: artwork 78px + judul (bisa diedit inline seperti rename file)
-// + jumlah lagu. Klik kartu untuk membuka daftar lagunya di dalam kartu.
+const COVER_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif'
+
+// Kartu playlist: cover 78px (bisa diklik untuk ganti foto cover) + judul
+// (bisa diedit inline seperti rename file) + jumlah lagu.
 export default function PlaylistCard({
   title,
   songs,
   artwork,
+  cover,
   expanded = false,
   onToggle,
   onDelete,
   onRename,
+  onUploadCover,
   children,
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(title)
   const [saving, setSaving] = useState(false)
+  const [uploadingCover, setUploadingCover] = useState(false)
   const inputRef = useRef(null)
+  const fileRef = useRef(null)
 
   useEffect(() => {
     setDraft(title)
@@ -62,6 +69,18 @@ export default function PlaylistCard({
     }
   }
 
+  const handleCoverPick = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !onUploadCover) return
+    setUploadingCover(true)
+    try {
+      await onUploadCover(file)
+    } finally {
+      setUploadingCover(false)
+    }
+  }
+
   return (
     <div
       role="button"
@@ -78,10 +97,55 @@ export default function PlaylistCard({
       className="w-full max-w-[280px] cursor-pointer rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-app-accent/40 hover:bg-app-elevated hover:shadow-lg hover:shadow-black/30"
     >
       <div className="flex items-start gap-[10px]">
-        <span
-          className="size-[78px] shrink-0 rounded-[8px]"
-          style={{ backgroundColor: artwork }}
-        />
+        <div
+          onClick={(event) => {
+            if (!onUploadCover) return
+            stop(event)
+            fileRef.current?.click()
+          }}
+          title={onUploadCover ? 'Klik untuk ganti foto cover playlist' : undefined}
+          className="group/cover relative size-[78px] shrink-0 overflow-hidden rounded-[8px]"
+        >
+          <SongCover
+            cover={cover}
+            artwork={artwork}
+            title={title}
+            className="size-full rounded-[8px]"
+            iconClassName="text-[24px]"
+          />
+          {onUploadCover && (
+            <>
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 opacity-0 transition-opacity duration-150 group-hover/cover:opacity-100">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-white"
+                  aria-hidden="true"
+                >
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span className="mt-1 text-[9px] font-semibold text-white">
+                  {uploadingCover ? 'Uploading…' : 'Foto'}
+                </span>
+              </div>
+              <input
+                ref={fileRef}
+                type="file"
+                accept={COVER_ACCEPT}
+                onClick={stop}
+                onChange={handleCoverPick}
+                className="hidden"
+              />
+            </>
+          )}
+        </div>
 
         <span className="min-w-0 flex-1">
           {editing ? (
@@ -112,7 +176,7 @@ export default function PlaylistCard({
             </span>
           )}
           <span className="mt-0.5 block text-[11px] leading-[20px] text-app-muted">
-            {saving ? 'Menyimpan…' : `${songs} songs`}
+            {saving || uploadingCover ? 'Menyimpan…' : `${songs} songs`}
           </span>
         </span>
 

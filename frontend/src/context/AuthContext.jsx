@@ -34,6 +34,15 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  const updateUser = useCallback((patch) => {
+    setUser((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, ...patch }
+      storage.updateUser(next)
+      return next
+    })
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
@@ -42,8 +51,9 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateUser,
     }),
-    [user, login, register, logout],
+    [user, login, register, logout, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -108,6 +108,7 @@ export default function PersonalLibraryPage() {
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
   const [newTitle, setNewTitle] = useState('')
+  const [newCover, setNewCover] = useState(null)
   const [saving, setSaving] = useState(false)
 
   // Playlist yang sedang dibuka, beserta isi lagunya.
@@ -140,6 +141,7 @@ export default function PersonalLibraryPage() {
   const toggleCreate = () => {
     setCreating((current) => !current)
     setNewTitle('')
+    setNewCover(null)
   }
 
   const submitCreate = async (event) => {
@@ -148,19 +150,40 @@ export default function PersonalLibraryPage() {
     if (!title) return
     setSaving(true)
     try {
-      const dibuat = await libraryService.createPlaylist({
+      let dibuat = await libraryService.createPlaylist({
         title,
         description: '',
         artwork: '#315a52',
       })
+      if (newCover) {
+        const stored = await libraryService.uploadPlaylistCover(dibuat.id, newCover)
+        dibuat = { ...dibuat, cover: stored.url }
+      }
       setPlaylists((prev) => [dibuat, ...prev])
       setCreating(false)
       setNewTitle('')
+      setNewCover(null)
       setError('')
     } catch (err) {
       setError(getErrorMessage(err, 'Playlist tidak dapat dibuat.'))
     } finally {
       setSaving(false)
+    }
+  }
+
+  const uploadPlaylistCover = async (id, file) => {
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Ukuran foto cover maksimal 5 MB.')
+      return
+    }
+    try {
+      const stored = await libraryService.uploadPlaylistCover(id, file)
+      setPlaylists((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, cover: stored.url } : row))
+      )
+      setError('')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Foto cover playlist gagal diunggah.'))
     }
   }
 
@@ -224,8 +247,17 @@ export default function PersonalLibraryPage() {
         value={newTitle}
         onChange={(event) => setNewTitle(event.target.value)}
         placeholder="Nama playlist baru"
-        className="h-[40px] w-full max-w-[280px] rounded-[8px] border border-app-border/60 bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70"
+        className="h-[40px] w-full max-w-[260px] rounded-[8px] border border-app-border/60 bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70"
       />
+      <label className="flex h-[40px] cursor-pointer items-center gap-2 rounded-[8px] border border-app-border/60 bg-app-elevated px-3.5 text-[12px] text-app-muted transition-colors hover:border-app-accent/60 hover:text-app-text">
+        <span>{newCover ? newCover.name : '+ Foto cover (opsional)'}</span>
+        <input
+          type="file"
+          accept=".png,.jpg,.jpeg,.webp,.gif"
+          onChange={(event) => setNewCover(event.target.files?.[0] || null)}
+          className="hidden"
+        />
+      </label>
       <button
         type="submit"
         disabled={saving}
@@ -235,7 +267,10 @@ export default function PersonalLibraryPage() {
       </button>
       <button
         type="button"
-        onClick={() => setCreating(false)}
+        onClick={() => {
+          setCreating(false)
+          setNewCover(null)
+        }}
         className="h-[40px] rounded-[8px] bg-app-elevated px-4 text-[12px] font-medium text-app-text transition-colors hover:bg-[#333333]"
       >
         Cancel
@@ -271,9 +306,11 @@ export default function PersonalLibraryPage() {
                 title={item.title}
                 songs={item.songs}
                 artwork={item.artwork || FALLBACK_ARTWORK}
+                cover={item.cover}
                 expanded={expanded}
                 onToggle={() => togglePlaylist(item.id)}
                 onRename={(nextTitle) => renamePlaylist(item, nextTitle)}
+                onUploadCover={(file) => uploadPlaylistCover(item.id, file)}
                 onDelete={() => deletePlaylist(item.id, item.title)}
               >
                 {expanded &&

@@ -1,14 +1,20 @@
 package com.chordify.controller;
 
 import com.chordify.dto.LibrarySongResponse;
+import com.chordify.dto.MediaResponse;
 import com.chordify.dto.PlaylistRequest;
 import com.chordify.dto.PlaylistResponse;
 import com.chordify.dto.SetlistRequest;
 import com.chordify.dto.SetlistResponse;
+import com.chordify.exception.ApiException;
 import com.chordify.service.LibraryService;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +24,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Endpoint library pribadi member: favorit, playlist, setlist, dan riwayat.
@@ -32,9 +40,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class LibraryController {
 
     private final LibraryService libraryService;
+    private final long maxCoverBytes;
 
-    public LibraryController(LibraryService libraryService) {
+    public LibraryController(LibraryService libraryService,
+                             @Value("${app.media.max-cover-mb:5}") long maxCoverMb) {
         this.libraryService = libraryService;
+        this.maxCoverBytes = maxCoverMb * 1024L * 1024L;
     }
 
     // ---------------------------------------------------------------- favorit
@@ -88,6 +99,38 @@ public class LibraryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePlaylist(@PathVariable Long id, Authentication authentication) {
         libraryService.deletePlaylist(userId(authentication), id);
+    }
+
+    /** Mengunggah atau mengganti foto cover playlist milik sendiri. */
+    @PostMapping(value = "/playlists/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MediaResponse uploadPlaylistCover(@PathVariable Long id,
+                                             @RequestPart("file") MultipartFile file,
+                                             Authentication authentication) {
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Gambar cover belum dipilih");
+        }
+        if (file.getSize() > maxCoverBytes) {
+            throw new ApiException(
+                    HttpStatus.PAYLOAD_TOO_LARGE,
+                    "Ukuran gambar melebihi batas " + (maxCoverBytes / (1024 * 1024)) + " MB");
+        }
+        try {
+            return libraryService.attachPlaylistCover(
+                    userId(authentication),
+                    id,
+                    file.getOriginalFilename(),
+                    file.getContentType(),
+                    file.getBytes());
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Gagal membaca berkas gambar", ex);
+        }
+    }
+
+    /** Menghapus foto cover playlist milik sendiri. */
+    @DeleteMapping("/playlists/{id}/cover")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removePlaylistCover(@PathVariable Long id, Authentication authentication) {
+        libraryService.removePlaylistCover(userId(authentication), id);
     }
 
     /** Lagu-lagu di dalam sebuah playlist. */

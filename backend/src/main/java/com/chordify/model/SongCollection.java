@@ -58,6 +58,9 @@ public abstract class SongCollection {
     @Column(name = "artwork_color", length = 7)
     private String artworkColor;
 
+    @Column(name = "cover_path", length = 255)
+    private String coverPath;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -106,6 +109,8 @@ public abstract class SongCollection {
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public String getArtworkColor() { return artworkColor; }
+    public String getCoverPath() { return coverPath; }
+    public void setCoverPath(String coverPath) { this.coverPath = coverPath; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }
