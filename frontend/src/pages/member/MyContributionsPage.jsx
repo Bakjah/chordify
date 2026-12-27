@@ -109,7 +109,7 @@ export default function MyContributionsPage() {
             {songs.map((song) => (
               <div
                 key={song.id}
-                className="flex flex-col justify-between gap-4 rounded-[12px] border border-app-border/40 bg-app-card px-5 py-4 transition-colors hover:border-app-border hover:bg-app-elevated/60 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-[12px] border border-app-border/40 bg-app-card px-5 py-4 transition-all duration-200 ease-out hover:scale-[1.01] hover:border-app-accent/35 hover:bg-app-elevated/60 hover:shadow-lg hover:shadow-black/25 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <Link

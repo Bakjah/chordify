@@ -56,11 +56,17 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <p className="font-mono text-[11px] font-bold tracking-wide text-auth-green">WELCOME BACK</p>
-      <h1 className="mt-2 text-[26px] font-bold leading-[1.3] sm:mt-[10px] sm:text-[32px]">Log in to Chordify</h1>
-      <p className="mt-1.5 text-[13px] text-auth-muted">Pick up where your music journey left off.</p>
+      <p className="font-mono text-[10px] font-bold tracking-[0.1em] text-auth-green">
+        WELCOME BACK
+      </p>
+      <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-tight sm:text-[26px]">
+        Log in to Chordify
+      </h1>
+      <p className="mt-0.5 text-[12.5px] leading-[18px] text-auth-muted">
+        Pick up where your music journey left off.
+      </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-[44px]">
+      <form onSubmit={handleSubmit} noValidate className="mt-5">
         <TextField
           label="Email or username"
           name="identifier"
@@ -73,7 +79,7 @@ export default function LoginPage() {
         />
 
         <TextField
-          className="mt-[22px]"
+          className="mt-3.5"
           label="Password"
           name="password"
           type="password"
@@ -84,27 +90,30 @@ export default function LoginPage() {
           error={errors.password}
         />
 
-        <div className="mt-[17px] flex items-center justify-between">
+        <div className="mt-3.5 flex items-center justify-between gap-2">
           <Checkbox label="Remember me" checked={form.remember} onChange={update('remember')} />
-          <Link to="/forgot-password" className="text-xs font-medium text-auth-green hover:underline">
+          <Link to="/forgot-password" className="text-[12px] font-medium text-auth-green transition-opacity hover:underline hover:opacity-90">
             Forgot password?
           </Link>
         </div>
 
         {serverError && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <p
+            role="alert"
+            className="mt-3 rounded-[9px] border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11.5px] text-red-300"
+          >
             {serverError}
           </p>
         )}
 
-        <Button type="submit" variant="auth" size="form" className="mt-[34px]" disabled={loading}>
+        <Button type="submit" variant="auth" size="form" className="mt-5" disabled={loading}>
           {loading ? 'Logging in…' : 'Log In'}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-auth-muted">
-        New to Chordify?&nbsp;&nbsp;
-        <Link to={ROUTES.REGISTER} className="transition-colors hover:text-white">
+      <p className="mt-4 text-center text-[12px] text-auth-muted">
+        New to Chordify?&nbsp;
+        <Link to={ROUTES.REGISTER} className="font-semibold text-auth-green transition-opacity hover:underline">
           Create an account
         </Link>
       </p>

@@ -59,15 +59,17 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout>
-      <p className="font-mono text-[11px] font-bold tracking-wide text-auth-green">
+      <p className="font-mono text-[10px] font-bold tracking-[0.1em] text-auth-green">
         JOIN THE COMMUNITY
       </p>
-      <h1 className="mt-2 text-[26px] font-bold leading-[1.3] sm:mt-[10px] sm:text-[32px]">Create your account</h1>
-      <p className="mt-1.5 text-[13px] text-auth-muted">
+      <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-tight sm:text-[26px]">
+        Create your account
+      </h1>
+      <p className="mt-0.5 text-[12.5px] leading-[18px] text-auth-muted">
         Build your personal guitar chord library.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-[44px]">
+      <form onSubmit={handleSubmit} noValidate className="mt-4">
         <TextField
           label="Username"
           name="username"
@@ -80,7 +82,7 @@ export default function RegisterPage() {
         />
 
         <TextField
-          className="mt-[22px]"
+          className="mt-3"
           label="Email"
           name="email"
           type="email"
@@ -92,7 +94,7 @@ export default function RegisterPage() {
         />
 
         <TextField
-          className="mt-[22px]"
+          className="mt-3"
           label="Password"
           name="password"
           type="password"
@@ -104,7 +106,7 @@ export default function RegisterPage() {
         />
 
         <TextField
-          className="mt-[22px]"
+          className="mt-3"
           label="Confirm password"
           name="confirmPassword"
           type="password"
@@ -116,19 +118,22 @@ export default function RegisterPage() {
         />
 
         {serverError && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <p
+            role="alert"
+            className="mt-3 rounded-[9px] border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11.5px] text-red-300"
+          >
             {serverError}
           </p>
         )}
 
-        <Button type="submit" variant="auth" size="form" className="mt-[38px]" disabled={loading}>
+        <Button type="submit" variant="auth" size="form" className="mt-4" disabled={loading}>
           {loading ? 'Creating account…' : 'Create Account'}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-auth-muted">
-        Already have an account?&nbsp;&nbsp;
-        <Link to={ROUTES.LOGIN} className="transition-colors hover:text-white">
+      <p className="mt-4 text-center text-[12px] text-auth-muted">
+        Already have an account?&nbsp;
+        <Link to={ROUTES.LOGIN} className="font-semibold text-auth-green transition-opacity hover:underline">
           Log in
         </Link>
       </p>

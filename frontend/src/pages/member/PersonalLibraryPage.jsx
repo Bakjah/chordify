@@ -49,7 +49,7 @@ function LibrarySongCard({ song }) {
   return (
     <Link
       to={ROUTES.SONG_DETAIL(song.id)}
-      className="group flex w-[148px] shrink-0 flex-col rounded-[10px] border border-app-border/40 bg-app-card p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25 sm:w-[205px] sm:rounded-[12px] sm:p-3"
+      className="group flex w-[148px] shrink-0 flex-col rounded-[10px] border border-app-border/40 bg-app-card p-2 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.025] hover:border-app-accent/40 hover:bg-app-elevated hover:shadow-xl hover:shadow-black/35 sm:w-[205px] sm:rounded-[12px] sm:p-3"
     >
       <SongCover
         cover={song.cover}

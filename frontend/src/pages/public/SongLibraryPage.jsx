@@ -159,7 +159,7 @@ export default function SongLibraryPage() {
             <Link
               key={song.id}
               to={ROUTES.SONG_DETAIL(song.id)}
-              className="group flex items-center gap-3 rounded-[10px] border border-app-border/40 bg-app-card p-2.5 transition-all duration-150 hover:border-app-border hover:bg-app-elevated sm:gap-4 sm:rounded-[12px] sm:p-3.5"
+              className="group flex items-center gap-3 rounded-[10px] border border-app-border/40 bg-app-card p-2.5 transition-all duration-200 ease-out hover:scale-[1.01] hover:border-app-accent/35 hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25 sm:gap-4 sm:rounded-[12px] sm:p-3.5"
             >
               <SongCover
                 cover={song.cover}

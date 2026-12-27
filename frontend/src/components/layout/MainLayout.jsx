@@ -29,7 +29,7 @@ export default function MainLayout() {
   }, [mobileMenuOpen])
 
   return (
-    <div className="flex min-h-screen bg-app-bg text-app-text">
+    <div className="app-ambient-bg flex min-h-screen bg-app-bg text-app-text">
       <Sidebar />
 
       {mobileMenuOpen && (

@@ -64,7 +64,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-app-bg text-app-text">
+    <div className="app-ambient-bg flex min-h-screen bg-app-bg text-app-text">
       <aside className="hidden h-screen w-[240px] shrink-0 self-start flex-col overflow-y-auto border-r border-app-border/60 bg-app-sidebar lg:sticky lg:top-0 lg:flex">
         <div className="px-6 pt-7">
           <p className="text-[24px] font-bold tracking-tight leading-tight text-app-text">CHORDIFY</p>

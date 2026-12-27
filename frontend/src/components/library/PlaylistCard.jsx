@@ -31,7 +31,7 @@ export default function PlaylistCard({
           open()
         }
       }}
-      className="w-full max-w-[280px] cursor-pointer rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:border-app-border hover:bg-app-elevated"
+      className="w-full max-w-[280px] cursor-pointer rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:border-app-accent/40 hover:bg-app-elevated hover:shadow-lg hover:shadow-black/30"
     >
       <div className="flex items-start gap-[10px]">
         <span

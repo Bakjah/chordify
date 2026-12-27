@@ -86,6 +86,76 @@
   }
 }
 
+@keyframes auth-text-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes aura-drift-a {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(6%, 5%, 0) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-2%, 8%, 0) scale(0.96);
+    opacity: 0.82;
+  }
+}
+
+@keyframes aura-drift-b {
+  0% {
+    transform: translate3d(4%, 4%, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-7%, -4%, 0) scale(1.14);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(2%, -6%, 0) scale(0.95);
+    opacity: 0.75;
+  }
+}
+
 @layer utilities {
   /* Scrollbar disembunyikan pada track carousel; geserannya lewat tombol. */
   .no-scrollbar {
@@ -116,6 +186,75 @@
   .animate-drawer-enter {
     animation: drawer-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  .animate-auth-text {
+    animation: auth-text-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-vinyl-spin {
+    animation: vinyl-spin 90s linear infinite;
+    will-change: transform;
+  }
+
+  .animate-gentle-float {
+    animation: gentle-float 9s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-gentle-float-alt {
+    animation: gentle-float 11s ease-in-out -4.5s infinite;
+    will-change: transform;
+  }
+
+  .animate-eq-bar {
+    transform-origin: bottom;
+    animation: eq-bar 1.6s ease-in-out infinite;
+  }
+
+  /* Cahaya aura ambient yang bergerak pelan di belakang latar gelap asli */
+  .app-ambient-bg {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .app-ambient-bg::before,
+  .app-ambient-bg::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(95px);
+    will-change: transform, opacity;
+  }
+
+  .app-ambient-bg::before {
+    top: -120px;
+    left: 8%;
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(
+      circle,
+      rgba(29, 185, 84, 0.16) 0%,
+      rgba(24, 60, 41, 0.14) 45%,
+      transparent 72%
+    );
+    animation: aura-drift-a 18s ease-in-out infinite alternate;
+  }
+
+  .app-ambient-bg::after {
+    right: 4%;
+    bottom: -140px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(
+      circle,
+      rgba(59, 130, 246, 0.11) 0%,
+      rgba(29, 185, 84, 0.09) 48%,
+      transparent 72%
+    );
+    animation: aura-drift-b 24s ease-in-out infinite alternate;
+  }
 }
 
 /* Hormati preferensi pengguna yang mematikan animasi di OS */
@@ -128,7 +267,14 @@
   .animate-dropdown-enter,
   .animate-backdrop-enter,
   .animate-modal-enter,
-  .animate-drawer-enter {
+  .animate-drawer-enter,
+  .animate-auth-text,
+  .animate-vinyl-spin,
+  .animate-gentle-float,
+  .animate-gentle-float-alt,
+  .animate-eq-bar,
+  .app-ambient-bg::before,
+  .app-ambient-bg::after {
     animation: none !important;
   }
 }
