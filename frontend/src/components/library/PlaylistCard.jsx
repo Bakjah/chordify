@@ -1,6 +1,7 @@
-// Kartu playlist/setlist: artwork 78px + judul + jumlah lagu.
-// Seluruh div kartu bisa diklik untuk membuka daftar lagunya di dalam kartu,
-// sama seperti kartu lagu di My Favorites yang link-nya menutupi penuh kartu.
+import { useEffect, useRef, useState } from 'react'
+
+// Kartu playlist: artwork 78px + judul (bisa diedit inline seperti rename file)
+// + jumlah lagu. Klik kartu untuk membuka daftar lagunya di dalam kartu.
 export default function PlaylistCard({
   title,
   songs,
@@ -11,12 +12,54 @@ export default function PlaylistCard({
   onRename,
   children,
 }) {
-  // Area daftar lagu yang sudah terbuka punya link dan tombol sendiri, jadi
-  // klik di sana tidak boleh ikut membuka/menutup kartu.
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(title)
+  const [saving, setSaving] = useState(false)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    setDraft(title)
+  }, [title])
+
+  useEffect(() => {
+    if (!editing || !inputRef.current) return
+    inputRef.current.focus()
+    inputRef.current.select()
+  }, [editing])
+
   const stop = (event) => event.stopPropagation()
 
   const open = () => {
+    if (editing) return
     if (onToggle) onToggle()
+  }
+
+  const startEditing = (event) => {
+    stop(event)
+    setDraft(title)
+    setEditing(true)
+  }
+
+  const cancelEditing = () => {
+    setDraft(title)
+    setEditing(false)
+  }
+
+  const commitRename = async () => {
+    const trimmed = draft.trim()
+    setEditing(false)
+    if (!trimmed || trimmed === title || !onRename) {
+      setDraft(title)
+      return
+    }
+    setSaving(true)
+    try {
+      await onRename(trimmed)
+    } catch {
+      setDraft(title)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -26,6 +69,7 @@ export default function PlaylistCard({
       aria-expanded={expanded}
       onClick={open}
       onKeyDown={(event) => {
+        if (editing) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
           open()
@@ -40,28 +84,51 @@ export default function PlaylistCard({
         />
 
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold leading-[20px] text-app-text">
-            {title}
+          {editing ? (
+            <input
+              ref={inputRef}
+              type="text"
+              value={draft}
+              disabled={saving}
+              onClick={stop}
+              onChange={(event) => setDraft(event.target.value)}
+              onBlur={commitRename}
+              onKeyDown={(event) => {
+                stop(event)
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  inputRef.current?.blur()
+                } else if (event.key === 'Escape') {
+                  event.preventDefault()
+                  cancelEditing()
+                }
+              }}
+              aria-label="Ubah nama playlist"
+              className="w-full rounded-[6px] border border-app-accent/80 bg-app-bg px-2 py-0.5 text-[13.5px] font-semibold leading-[20px] text-app-text outline-none ring-2 ring-app-accent/20"
+            />
+          ) : (
+            <span className="block truncate text-[14px] font-semibold leading-[20px] text-app-text">
+              {title}
+            </span>
+          )}
+          <span className="mt-0.5 block text-[11px] leading-[20px] text-app-muted">
+            {saving ? 'Menyimpan…' : `${songs} songs`}
           </span>
-          <span className="block text-[11px] leading-[20px] text-app-muted">{songs} songs</span>
         </span>
 
-        {onRename && (
+        {onRename && !editing && (
           <button
             type="button"
-            onClick={(event) => {
-              stop(event)
-              onRename()
-            }}
-            aria-label={`Ubah ${title}`}
-            title="Ubah nama & deskripsi"
-            className="h-[24px] w-[24px] shrink-0 rounded-[6px] text-[12px] leading-[24px] text-app-muted hover:bg-app-elevated hover:text-app-accent"
+            onClick={startEditing}
+            aria-label={`Ubah nama ${title}`}
+            title="Ubah nama"
+            className="h-[24px] w-[24px] shrink-0 rounded-[6px] text-[12px] leading-[24px] text-app-muted transition-colors hover:bg-app-elevated hover:text-app-accent"
           >
             ✎
           </button>
         )}
 
-        {onDelete && (
+        {onDelete && !editing && (
           <button
             type="button"
             onClick={(event) => {
@@ -69,7 +136,7 @@ export default function PlaylistCard({
               onDelete()
             }}
             aria-label={`Hapus ${title}`}
-            className="h-[24px] w-[24px] shrink-0 rounded-[6px] text-[13px] leading-[24px] text-app-muted hover:bg-app-elevated hover:text-[#ef4444]"
+            className="h-[24px] w-[24px] shrink-0 rounded-[6px] text-[13px] leading-[24px] text-app-muted transition-colors hover:bg-app-elevated hover:text-[#ef4444]"
           >
             ×
           </button>

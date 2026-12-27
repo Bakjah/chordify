@@ -190,18 +190,10 @@ export default function PersonalLibraryPage() {
     }
   }
 
-  const renamePlaylist = async (item) => {
-    const title = window.prompt('Nama playlist baru:', item.title)
-    if (title === null) return
-    if (!title.trim()) {
-      setError('Nama playlist tidak boleh kosong.')
-      return
-    }
-    const description = window.prompt('Deskripsi (boleh dikosongkan):', item.description || '')
-    if (description === null) return
+  const renamePlaylist = async (item, nextTitle) => {
     const payload = {
-      title: title.trim(),
-      description: description.trim(),
+      title: nextTitle,
+      description: item.description || '',
       artwork: item.artwork || FALLBACK_ARTWORK,
     }
     try {
@@ -210,6 +202,7 @@ export default function PersonalLibraryPage() {
       setError('')
     } catch (err) {
       setError(getErrorMessage(err, 'Playlist tidak dapat diubah.'))
+      throw err
     }
   }
 
@@ -280,7 +273,7 @@ export default function PersonalLibraryPage() {
                 artwork={item.artwork || FALLBACK_ARTWORK}
                 expanded={expanded}
                 onToggle={() => togglePlaylist(item.id)}
-                onRename={() => renamePlaylist(item)}
+                onRename={(nextTitle) => renamePlaylist(item, nextTitle)}
                 onDelete={() => deletePlaylist(item.id, item.title)}
               >
                 {expanded &&
