@@ -59,20 +59,20 @@ export default function MyContributionsPage() {
 
   return (
     <PageShell>
-      <div className="mt-6 pb-16">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mt-4 pb-12 sm:mt-6 sm:pb-16">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+            <h1 className="text-[21px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
               My Contributions
             </h1>
-            <p className="mt-1 text-[14px] leading-[20px] text-app-muted">
+            <p className="mt-1 text-[12px] leading-[18px] text-app-muted sm:text-[14px] sm:leading-[20px]">
               Manage the songs you've shared with the community.
             </p>
           </div>
 
           <Link
             to={ROUTES.ADD_SONG}
-            className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-app-accent px-6 text-[13px] font-bold text-app-bg transition-all hover:brightness-110"
+            className="inline-flex h-[40px] shrink-0 items-center justify-center rounded-[9px] bg-app-accent px-5 text-[12px] font-bold text-app-bg transition-all hover:brightness-110 sm:h-[44px] sm:rounded-[10px] sm:px-6 sm:text-[13px]"
           >
             +&nbsp; Add New Song
           </Link>
@@ -80,14 +80,18 @@ export default function MyContributionsPage() {
 
         {error && <p className="mt-3 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-7 sm:gap-4">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-[12px] border border-app-border/50 bg-app-card p-5"
+              className="rounded-[10px] border border-app-border/50 bg-app-card p-3.5 sm:rounded-[12px] sm:p-5"
             >
-              <p className="text-[28px] font-bold leading-tight text-app-text">{stat.value}</p>
-              <p className="mt-1.5 text-[12px] font-medium text-app-muted">{stat.label}</p>
+              <p className="text-[20px] font-bold leading-tight text-app-text sm:text-[28px]">
+                {stat.value}
+              </p>
+              <p className="mt-1 text-[10px] font-medium text-app-muted sm:mt-1.5 sm:text-[12px]">
+                {stat.label}
+              </p>
             </div>
           ))}
         </div>

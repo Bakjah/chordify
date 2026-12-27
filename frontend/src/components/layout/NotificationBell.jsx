@@ -16,7 +16,7 @@ export default function NotificationBell() {
       to={ROUTES.NOTIFICATIONS}
       aria-label="Notifikasi"
       title="Notifications"
-      className="relative flex size-[38px] shrink-0 items-center justify-center rounded-full border border-app-border/60 bg-app-elevated text-app-muted transition-colors hover:border-app-accent/60 hover:bg-app-card hover:text-app-text focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent"
+      className="relative flex size-[34px] shrink-0 items-center justify-center rounded-full border border-app-border/60 bg-app-elevated text-app-muted transition-colors hover:border-app-accent/60 hover:bg-app-card hover:text-app-text focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent sm:size-[38px]"
     >
       <svg
         width="16"

@@ -46,17 +46,17 @@ export default function AdminDashboardPage() {
 
   return (
     <PageShell>
-      <div className="mt-6 pb-16">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
+      <div className="mt-4 pb-12 sm:mt-6 sm:pb-16">
+        <h1 className="text-[21px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Dashboard overview
         </h1>
-        <p className="mt-1 text-[14px] leading-[20px] text-app-muted">
+        <p className="mt-1 text-[12px] leading-[18px] text-app-muted sm:text-[14px] sm:leading-[20px]">
           Monitor platform activity and review community submissions.
         </p>
 
         {error && <p className="mt-4 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {cards.map((stat) => (
             <StatCard key={stat.label} value={stat.value} label={stat.label} />
           ))}

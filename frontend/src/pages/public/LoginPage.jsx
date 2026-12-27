@@ -57,8 +57,8 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <p className="font-mono text-[11px] font-bold tracking-wide text-auth-green">WELCOME BACK</p>
-      <h1 className="mt-[10px] text-[32px] font-bold leading-[1.45]">Log in to Chordify</h1>
-      <p className="mt-[6px] text-[13px] text-auth-muted">Pick up where your music journey left off.</p>
+      <h1 className="mt-2 text-[26px] font-bold leading-[1.3] sm:mt-[10px] sm:text-[32px]">Log in to Chordify</h1>
+      <p className="mt-1.5 text-[13px] text-auth-muted">Pick up where your music journey left off.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-[44px]">
         <TextField

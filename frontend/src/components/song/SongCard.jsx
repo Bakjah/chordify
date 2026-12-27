@@ -15,23 +15,23 @@ export default function SongCard({ song, variant = 'contributor' }) {
   return (
     <Link
       to={ROUTES.SONG_DETAIL(song.id)}
-      className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
+      className="group flex w-[148px] shrink-0 flex-col rounded-[10px] border border-app-border/40 bg-app-card p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25 sm:w-[205px] sm:rounded-[12px] sm:p-3"
     >
       <SongCover
         cover={song.cover}
         artwork={song.artwork}
         title={song.title}
-        className="h-[132px] w-full rounded-[8px] transition-transform duration-200 group-hover:scale-[1.01]"
-        iconClassName="text-[40px]"
+        className="h-[100px] w-full rounded-[7px] sm:h-[132px] sm:rounded-[8px]"
+        iconClassName="text-[30px] sm:text-[40px]"
       />
 
-      <p className="mt-3.5 truncate text-[15px] font-semibold leading-[22px] text-app-text">
+      <p className="mt-2.5 truncate text-[13px] font-semibold leading-[18px] text-app-text sm:mt-3.5 sm:text-[15px] sm:leading-[22px]">
         {song.title}
       </p>
-      <p className="mt-0.5 truncate text-[12px] leading-[18px] text-app-muted">
+      <p className="mt-0.5 truncate text-[11px] leading-[16px] text-app-muted sm:text-[12px] sm:leading-[18px]">
         {song.artist}
       </p>
-      <p className={`mt-2.5 truncate text-[11px] leading-[16px] ${tone}`}>
+      <p className={`mt-1.5 truncate text-[10px] leading-[14px] sm:mt-2.5 sm:text-[11px] sm:leading-[16px] ${tone}`}>
         {meta}
       </p>
     </Link>

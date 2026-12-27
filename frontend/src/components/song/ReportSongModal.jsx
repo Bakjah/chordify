@@ -7,11 +7,11 @@ export default function ReportSongModal({ onClose, onSubmit }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[600px] rounded-[16px] border border-[#474747] bg-app-card p-6 shadow-2xl shadow-black/60 sm:p-7"
+        className="animate-modal-enter w-full max-w-[600px] rounded-[16px] border border-[#474747] bg-app-card p-6 shadow-2xl shadow-black/60 sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex flex-col gap-1">

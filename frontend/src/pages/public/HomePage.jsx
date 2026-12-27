@@ -48,11 +48,11 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <div className="mt-6 pb-16">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+      <div className="mt-4 pb-12 sm:mt-6 sm:pb-16">
+        <h1 className="text-[21px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
           {greeting()}{name ? `, ${name}` : ''}.
         </h1>
-        <p className="mt-1 text-[14px] leading-[22px] text-app-muted sm:text-[15px]">
+        <p className="mt-1 text-[12px] leading-[18px] text-app-muted sm:text-[15px] sm:leading-[22px]">
           Find your next song, learn a new chord, and keep playing.
         </p>
 
@@ -61,11 +61,11 @@ export default function HomePage() {
           onChange={setKeyword}
           onSubmit={submitSearch}
           placeholder="Search songs, artists, or chord progressions"
-          className="mt-6 h-[54px] w-full rounded-[12px] border border-app-border/60 bg-app-card px-5 transition-colors focus-within:border-app-accent/70"
-          inputClassName="text-[14px] sm:text-[15px]"
+          className="mt-4 h-[44px] w-full rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:mt-6 sm:h-[54px] sm:rounded-[12px] sm:px-5"
+          inputClassName="text-[13px] sm:text-[15px]"
         />
 
-        <div className="mt-9">
+        <div className="mt-6 sm:mt-9">
           <SongCarousel
             title="Recently Added"
             action={

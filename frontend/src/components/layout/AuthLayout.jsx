@@ -18,7 +18,7 @@ export default function AuthLayout({ children }) {
       </aside>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12 xl:justify-start xl:pl-[100px]">
-        <div className="w-full max-w-[460px]">{children}</div>
+        <div className="animate-page-enter w-full max-w-[460px]">{children}</div>
       </main>
     </div>
   )

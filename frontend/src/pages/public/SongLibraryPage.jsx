@@ -90,30 +90,30 @@ export default function SongLibraryPage() {
 
   return (
     <PageShell>
-      <div className="mt-6 pb-16">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+      <div className="mt-4 pb-12 sm:mt-6 sm:pb-16">
+        <h1 className="text-[21px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
           Song Library
         </h1>
-        <p className="mt-1 text-[14px] leading-[22px] text-app-muted sm:text-[15px]">
+        <p className="mt-1 text-[12px] leading-[18px] text-app-muted sm:text-[15px] sm:leading-[22px]">
           Explore guitar-ready songs from the Chordify community.
         </p>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
           <SearchField
             value={keyword}
             onChange={setKeyword}
             onSubmit={() => setKeyword(keyword)}
             placeholder="Search by song title or artist"
-            className="h-[48px] flex-1 rounded-[10px] border border-app-border/60 bg-app-card px-5 transition-colors focus-within:border-app-accent/70"
-            inputClassName="text-[14px]"
+            className="h-[42px] flex-1 rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:h-[48px] sm:px-5"
+            inputClassName="text-[13px] sm:text-[14px]"
           />
 
-          <div className="flex gap-3">
-            <label className="relative flex h-[48px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:w-[170px] sm:flex-none">
+          <div className="flex gap-2.5 sm:gap-3">
+            <label className="relative flex h-[40px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-3.5 transition-colors focus-within:border-app-accent/70 sm:h-[48px] sm:w-[170px] sm:flex-none sm:px-4">
               <select
                 value={genre}
                 onChange={(event) => setGenre(event.target.value)}
-                className="w-full appearance-none bg-transparent pr-5 text-[13px] text-app-text outline-none"
+                className="w-full appearance-none bg-transparent pr-5 text-[12px] text-app-text outline-none sm:text-[13px]"
               >
                 <option value={ALL_GENRES} className="bg-app-card">
                   Genre
@@ -127,11 +127,11 @@ export default function SongLibraryPage() {
               <span className="pointer-events-none absolute right-4 text-[13px] text-app-muted">▾</span>
             </label>
 
-            <label className="relative flex h-[48px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:w-[195px] sm:flex-none">
+            <label className="relative flex h-[40px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-3.5 transition-colors focus-within:border-app-accent/70 sm:h-[48px] sm:w-[195px] sm:flex-none sm:px-4">
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
-                className="w-full appearance-none bg-transparent pr-5 text-[13px] text-app-text outline-none"
+                className="w-full appearance-none bg-transparent pr-5 text-[12px] text-app-text outline-none sm:text-[13px]"
               >
                 {SORTS.map((item) => (
                   <option key={item} value={item} className="bg-app-card">
@@ -166,26 +166,28 @@ export default function SongLibraryPage() {
 
         {error && <p className="mt-5 text-[13px] text-app-muted">{error}</p>}
 
-        <div className="mt-6 flex flex-col gap-3">
+        <div className="mt-4 flex flex-col gap-2.5 sm:mt-6 sm:gap-3">
           {visibleSongs.map((song) => (
             <Link
               key={song.id}
               to={ROUTES.SONG_DETAIL(song.id)}
-              className="group flex items-center gap-4 rounded-[12px] border border-app-border/40 bg-app-card p-3.5 transition-all duration-150 hover:border-app-border hover:bg-app-elevated"
+              className="group flex items-center gap-3 rounded-[10px] border border-app-border/40 bg-app-card p-2.5 transition-all duration-150 hover:border-app-border hover:bg-app-elevated sm:gap-4 sm:rounded-[12px] sm:p-3.5"
             >
               <SongCover
                 cover={song.cover}
                 artwork={song.artwork}
                 title={song.title}
-                className="size-[54px] shrink-0 rounded-[8px]"
-                iconClassName="text-[22px]"
+                className="size-[44px] shrink-0 rounded-[7px] sm:size-[54px] sm:rounded-[8px]"
+                iconClassName="text-[18px] sm:text-[22px]"
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold leading-[22px] text-app-text transition-colors group-hover:text-app-accent">
+                <p className="truncate text-[13px] font-semibold leading-[19px] text-app-text transition-colors group-hover:text-app-accent sm:text-[15px] sm:leading-[22px]">
                   {song.title}
                 </p>
-                <p className="truncate text-[12px] leading-[18px] text-app-muted">{song.artist}</p>
+                <p className="truncate text-[11px] leading-[16px] text-app-muted sm:text-[12px] sm:leading-[18px]">
+                  {song.artist}
+                </p>
               </div>
 
               <p className="hidden w-[110px] shrink-0 truncate text-[12px] text-app-muted md:block">

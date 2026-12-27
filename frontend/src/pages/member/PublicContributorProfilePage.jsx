@@ -38,26 +38,26 @@ export default function PublicContributorProfilePage() {
   return (
     <div className="pb-16">
       <section className="border-b border-white/5 bg-[#203a32]">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6 lg:px-9 lg:py-12">
-          <div className="flex size-[104px] shrink-0 items-center justify-center rounded-full bg-[#315a52] shadow-lg shadow-black/25 sm:size-[128px]">
-            <span className="font-display text-[44px] font-bold leading-none text-white sm:text-[54px]">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start gap-4 px-4 py-7 sm:flex-row sm:items-center sm:gap-6 sm:px-6 lg:px-9 lg:py-12">
+          <div className="flex size-[72px] shrink-0 items-center justify-center rounded-full bg-[#315a52] shadow-lg shadow-black/25 sm:size-[128px]">
+            <span className="font-display text-[30px] font-bold leading-none text-white sm:text-[54px]">
               {username.charAt(0).toUpperCase()}
             </span>
           </div>
 
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-bold tracking-[0.08em] text-[#1ed760]">
+            <p className="font-mono text-[9px] font-bold tracking-[0.08em] text-[#1ed760] sm:text-[10px]">
               CHORDIFY CONTRIBUTOR
             </p>
-            <h1 className="mt-1 truncate text-[28px] font-bold leading-tight text-white sm:text-[36px]">
+            <h1 className="mt-0.5 truncate text-[22px] font-bold leading-tight text-white sm:mt-1 sm:text-[36px]">
               {username}
             </h1>
 
-            <span className="mt-2.5 inline-flex h-[28px] items-center rounded-full bg-[#183c55] px-3.5 font-mono text-[10px] font-bold tracking-wide text-[#60a5fa]">
+            <span className="mt-2 inline-flex h-[24px] items-center rounded-full bg-[#183c55] px-3 font-mono text-[9px] font-bold tracking-wide text-[#60a5fa] sm:mt-2.5 sm:h-[28px] sm:px-3.5 sm:text-[10px]">
               {badge}
             </span>
 
-            <p className="mt-3 max-w-[620px] text-[13px] leading-[20px] text-white/90">
+            <p className="mt-2.5 max-w-[620px] text-[12px] leading-[18px] text-white/90 sm:mt-3 sm:text-[13px] sm:leading-[20px]">
               {profile?.bio || 'Guitar enthusiast sharing chords and discovering new music.'}
             </p>
           </div>

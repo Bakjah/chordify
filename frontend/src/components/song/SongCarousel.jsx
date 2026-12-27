@@ -49,7 +49,9 @@ export default function SongCarousel({ title, action, children }) {
   return (
     <section>
       <div className="flex items-start justify-between">
-        <h2 className="text-[22px] font-bold leading-[32px] text-app-text">{title}</h2>
+        <h2 className="text-[16px] font-bold leading-snug text-app-text sm:text-[22px] sm:leading-[32px]">
+          {title}
+        </h2>
         <div className="flex items-center gap-[10px]">
           {action}
           <button
@@ -77,7 +79,7 @@ export default function SongCarousel({ title, action, children }) {
           bisa menjulang sampai tepi kanan layar. */}
       <div
         ref={trackRef}
-        className="no-scrollbar mt-3 flex gap-5 overflow-x-auto scroll-smooth pb-2 pt-0.5"
+        className="no-scrollbar mt-2.5 flex gap-3 overflow-x-auto scroll-smooth pb-2 pt-0.5 sm:mt-3 sm:gap-5"
       >
         {children}
       </div>

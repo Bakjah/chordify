@@ -196,42 +196,42 @@ export default function SongDetailPage() {
 
   return (
     <PageShell wide>
-      <div className="mt-5 pb-16">
+      <div className="mt-4 pb-12 sm:mt-5 sm:pb-16">
         {/* Hero */}
-        <section className="flex flex-col justify-between gap-5 rounded-[16px] border border-white/5 bg-[#203a32] p-6 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 items-center gap-5">
+        <section className="flex flex-col justify-between gap-4 rounded-[14px] border border-white/5 bg-[#203a32] p-4 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[16px] sm:p-6">
+          <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
             <SongCover
               cover={song.cover}
               artwork={song.artwork}
               title={song.title}
-              className="size-[104px] shrink-0 rounded-[12px] shadow-md shadow-black/25 sm:size-[132px]"
-              iconClassName="text-[38px] sm:text-[42px]"
+              className="size-[72px] shrink-0 rounded-[10px] shadow-md shadow-black/25 sm:size-[132px] sm:rounded-[12px]"
+              iconClassName="text-[28px] sm:text-[42px]"
             />
 
             <div className="min-w-0">
-              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-[#1ed760]">
+              <p className="truncate font-mono text-[9px] font-bold tracking-[0.06em] text-[#1ed760] sm:text-[10px]">
                 SONG CHORDS&nbsp;&nbsp;/&nbsp;&nbsp;
                 {song.verified ? 'VERIFIED CONTRIBUTION' : 'COMMUNITY CONTRIBUTION'}
               </p>
-              <h1 className="mt-1 truncate text-[26px] font-bold leading-tight text-app-text sm:text-[34px]">
+              <h1 className="mt-0.5 truncate text-[19px] font-bold leading-tight text-app-text sm:mt-1 sm:text-[34px]">
                 {song.title}
               </h1>
-              <p className="mt-1 text-[14px] leading-[20px] text-app-text/90">
+              <p className="mt-0.5 truncate text-[12px] leading-[18px] text-app-text/90 sm:mt-1 sm:text-[14px]">
                 {song.artist}&nbsp;&nbsp;•&nbsp;&nbsp;{song.genre}&nbsp;&nbsp;•&nbsp;&nbsp;
                 {song.difficulty}
               </p>
-              <p className="mt-1 text-[12px] font-medium leading-[20px] text-[#1ed760]">
+              <p className="mt-0.5 text-[11px] font-medium leading-[18px] text-[#1ed760] sm:mt-1 sm:text-[12px]">
                 ✓&nbsp;&nbsp;
                 {song.verified ? 'Official Artist contribution' : 'Community contribution'}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+          <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end sm:gap-2">
             <button
               type="button"
               onClick={() => setShowReport(true)}
-              className="rounded-[8px] border border-[#454545] bg-[#292929] px-3.5 py-2 text-[12px] font-semibold leading-[16px] text-[#ebebeb] transition-colors hover:border-[#606060] hover:bg-[#333333]"
+              className="rounded-[8px] border border-[#454545] bg-[#292929] px-3 py-1.5 text-[11px] font-semibold leading-[16px] text-[#ebebeb] transition-colors hover:border-[#606060] hover:bg-[#333333] sm:px-3.5 sm:py-2 sm:text-[12px]"
             >
               Report song
             </button>
@@ -249,9 +249,9 @@ export default function SongDetailPage() {
         </section>
 
         {/* Kontrol chord */}
-        <section className="mt-5 rounded-[12px] border border-app-border/50 bg-app-card px-5 py-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+        <section className="mt-4 rounded-[12px] border border-app-border/50 bg-app-card p-3.5 sm:mt-5 sm:px-5 sm:py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 sm:gap-x-8 sm:gap-y-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-7">
               <div>
                 <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
                   TRANSPOSE
@@ -354,7 +354,7 @@ export default function SongDetailPage() {
                       + Playlist
                     </button>
                     {openMenu && (
-                      <div className="absolute right-0 top-[28px] z-30 w-[210px] rounded-[10px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40">
+                      <div className="animate-dropdown-enter absolute right-0 top-[28px] z-30 w-[210px] rounded-[10px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40">
                         {playlists.length === 0 ? (
                           <p className="px-2.5 py-2 text-[11px] leading-[16px] text-app-muted">
                             Belum ada playlist.
@@ -401,8 +401,8 @@ export default function SongDetailPage() {
         </section>
 
         {/* Isi: lirik + panel samping */}
-        <section className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-h-[480px] max-h-[640px] overflow-y-auto rounded-[14px] border border-app-border/50 bg-app-card p-6 sm:p-7">
+        <section className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-h-[320px] max-h-[600px] overflow-y-auto rounded-[14px] border border-app-border/50 bg-app-card p-4 sm:min-h-[480px] sm:max-h-[640px] sm:p-7">
             <p className="font-mono text-[11px] font-bold tracking-[0.06em] text-app-muted">
               LYRICS &amp; CHORDS
             </p>

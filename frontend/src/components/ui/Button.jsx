@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const base =
-  'inline-flex items-center justify-center font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-chord-bg disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex items-center justify-center font-bold transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-chord-bg disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100'
 
 const variants = {
   // Tombol hijau: "Try Now →"
@@ -14,8 +14,8 @@ const variants = {
 }
 
 const sizes = {
-  pill: 'h-[58px] rounded-full px-8 text-base',
-  form: 'h-12 w-full rounded-[9px] text-sm',
+  pill: 'h-[46px] rounded-full px-6 text-[14px] sm:h-[58px] sm:px-8 sm:text-base',
+  form: 'h-[44px] w-full rounded-[9px] text-[13px] sm:h-12 sm:text-sm',
 }
 
 /**

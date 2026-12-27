@@ -49,19 +49,19 @@ function LibrarySongCard({ song }) {
   return (
     <Link
       to={ROUTES.SONG_DETAIL(song.id)}
-      className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
+      className="group flex w-[148px] shrink-0 flex-col rounded-[10px] border border-app-border/40 bg-app-card p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25 sm:w-[205px] sm:rounded-[12px] sm:p-3"
     >
       <SongCover
         cover={song.cover}
         artwork={song.artwork || FALLBACK_ARTWORK}
         title={song.title}
-        className="h-[124px] w-full rounded-[8px]"
-        iconClassName="text-[36px]"
+        className="h-[100px] w-full rounded-[7px] sm:h-[124px] sm:rounded-[8px]"
+        iconClassName="text-[28px] sm:text-[36px]"
       />
-      <p className="mt-3 truncate text-[14px] font-semibold leading-[20px] text-app-text">
+      <p className="mt-2 truncate text-[12px] font-semibold leading-[17px] text-app-text sm:mt-3 sm:text-[14px] sm:leading-[20px]">
         {song.title}
       </p>
-      <p className="mt-0.5 truncate text-[12px] leading-[18px] text-app-muted">
+      <p className="mt-0.5 truncate text-[11px] leading-[16px] text-app-muted sm:text-[12px] sm:leading-[18px]">
         {song.artist}
       </p>
     </Link>
@@ -309,21 +309,23 @@ export default function PersonalLibraryPage() {
 
   return (
     <PageShell>
-      <div className="mt-6 pb-16">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+      <div className="mt-4 pb-12 sm:mt-6 sm:pb-16">
+        <h1 className="text-[21px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
           {copy.title}
         </h1>
-        <p className="mt-1 text-[14px] leading-[20px] text-app-muted">{copy.subtitle}</p>
+        <p className="mt-1 text-[12px] leading-[18px] text-app-muted sm:text-[14px] sm:leading-[20px]">
+          {copy.subtitle}
+        </p>
 
         {error && <p className="mt-3 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
           {LIBRARY_TABS.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => navigate(TAB_ROUTES[item])}
-              className={`h-[40px] rounded-[9px] px-5 text-[13px] font-medium transition-colors ${
+              className={`h-[34px] rounded-[8px] px-3.5 text-[12px] font-medium transition-colors sm:h-[40px] sm:rounded-[9px] sm:px-5 sm:text-[13px] ${
                 tab === item
                   ? 'bg-app-accent font-semibold text-app-bg'
                   : 'border border-app-border/40 bg-app-card text-app-text hover:border-app-border hover:bg-app-elevated'

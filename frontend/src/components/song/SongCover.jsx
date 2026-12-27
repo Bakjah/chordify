@@ -28,7 +28,7 @@ export default function SongCover({
           alt={title}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
         />
       ) : (
         <span className={`font-display font-bold leading-none text-white/95 ${iconClassName}`}>

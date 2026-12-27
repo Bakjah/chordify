@@ -12,7 +12,7 @@ const TextField = forwardRef(function TextField({ label, error, className = '', 
         id={id}
         ref={ref}
         aria-invalid={Boolean(error)}
-        className={`h-12 w-full rounded-lg bg-auth-input px-[18px] text-xs text-white placeholder-auth-muted outline-none ring-1 ring-transparent transition focus:ring-auth-green ${
+        className={`h-12 w-full rounded-lg bg-auth-input px-[18px] text-sm text-white placeholder-auth-muted outline-none ring-1 ring-transparent transition focus:ring-auth-green sm:text-xs ${
           error ? 'ring-red-500' : ''
         }`}
         {...rest}
