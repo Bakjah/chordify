@@ -400,6 +400,19 @@ public class ContentSeeder implements CommandLineRunner {
         this.seedEnabled = seedEnabled;
     }
 
+    /** Cover PNG bawaan untuk lagu seeder (disimpan di backend/uploads/covers/). */
+    private static final List<String> SEED_COVERS = List.of(
+            "/uploads/covers/seed-01.png",
+            "/uploads/covers/seed-02.png",
+            "/uploads/covers/seed-03.png",
+            "/uploads/covers/seed-04.png",
+            "/uploads/covers/seed-05.png",
+            "/uploads/covers/seed-06.png",
+            "/uploads/covers/seed-07.png",
+            "/uploads/covers/seed-08.png",
+            "/uploads/covers/seed-09.png",
+            "/uploads/covers/seed-10.png");
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -408,22 +421,34 @@ public class ContentSeeder implements CommandLineRunner {
         }
         int created = 0;
         int filled = 0;
-        for (SeedSong seed : SEED_SONGS) {
+        for (int i = 0; i < SEED_SONGS.size(); i++) {
+            SeedSong seed = SEED_SONGS.get(i);
+            String defaultCover = SEED_COVERS.get(i % SEED_COVERS.size());
             Song existing = songRepository.findByTitleIgnoreCase(seed.title()).orElse(null);
             if (existing != null) {
-                // Lagu contoh lama yang liriknya masih kosong ikut dilengkapi.
+                // Lagu contoh lama yang lirik atau cover-nya masih kosong ikut dilengkapi.
+                boolean changed = false;
                 String lyrics = existing.getLyrics();
                 if ((lyrics == null || lyrics.isBlank()) && !seed.lyrics().isEmpty()) {
                     existing.setLyrics(writeLyrics(seed.lyrics()));
+                    changed = true;
+                }
+                if (existing.getCoverPath() == null || existing.getCoverPath().isBlank()) {
+                    existing.setCoverPath(defaultCover);
+                    changed = true;
+                }
+                if (changed) {
                     songRepository.save(existing);
                     filled++;
                 }
                 continue;
             }
-            songRepository.save(buildSong(seed));
+            Song song = buildSong(seed);
+            song.setCoverPath(defaultCover);
+            songRepository.save(song);
             created++;
         }
-        log.info("Seeder isi library selesai: {} lagu baru dibuat, {} lirik dilengkapi.", created, filled);
+        log.info("Seeder isi library selesai: {} lagu baru dibuat, {} lagu dilengkapi.", created, filled);
     }
 
     /** Mengubah data seed menjadi objek lagu yang siap disimpan. */

@@ -68,6 +68,10 @@ public class Song implements Reportable {
     @Column(name = "artwork_color", length = 7)
     private String artworkColor;
 
+    /** Alamat gambar cover album/lagu, misalnya "/uploads/covers/ab12.png". */
+    @Column(name = "cover_path", length = 255)
+    private String coverPath;
+
     /**
      * Lirik dan chord disimpan sebagai JSON array di dalam kolom teks:
      * {@code [{"chord":"G","line":"Dan terjadi lagi"}]}.
@@ -197,6 +201,14 @@ public class Song implements Reportable {
 
     public void setArtworkColor(String artworkColor) {
         this.artworkColor = artworkColor;
+    }
+
+    public String getCoverPath() {
+        return coverPath;
+    }
+
+    public void setCoverPath(String coverPath) {
+        this.coverPath = coverPath;
     }
 
     public String getLyrics() {

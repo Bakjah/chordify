@@ -31,11 +31,14 @@ public class SongMediaController {
 
     private final SongService songService;
     private final long maxSizeBytes;
+    private final long maxCoverBytes;
 
     public SongMediaController(SongService songService,
-                               @Value("${app.media.max-size-mb:25}") long maxSizeMb) {
+                               @Value("${app.media.max-size-mb:25}") long maxSizeMb,
+                               @Value("${app.media.max-cover-mb:5}") long maxCoverMb) {
         this.songService = songService;
         this.maxSizeBytes = maxSizeMb * 1024L * 1024L;
+        this.maxCoverBytes = maxCoverMb * 1024L * 1024L;
     }
 
     /**
@@ -75,6 +78,38 @@ public class SongMediaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@PathVariable Long id, Authentication authentication) {
         songService.removeMedia(id, userId(authentication));
+    }
+
+    /** Mengunggah atau mengganti foto cover album/lagu (png, jpg, webp, gif). */
+    @PostMapping(value = "/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MediaResponse uploadCover(@PathVariable Long id,
+                                     @RequestPart("file") MultipartFile file,
+                                     Authentication authentication) {
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Gambar cover belum dipilih");
+        }
+        if (file.getSize() > maxCoverBytes) {
+            throw new ApiException(
+                    HttpStatus.PAYLOAD_TOO_LARGE,
+                    "Ukuran gambar melebihi batas " + (maxCoverBytes / (1024 * 1024)) + " MB");
+        }
+        try {
+            return songService.attachCover(
+                    id,
+                    file.getOriginalFilename(),
+                    file.getContentType(),
+                    file.getBytes(),
+                    userId(authentication));
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Gagal membaca berkas gambar", ex);
+        }
+    }
+
+    /** Menghapus foto cover lagu. */
+    @DeleteMapping("/{id}/cover")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeCover(@PathVariable Long id, Authentication authentication) {
+        songService.removeCover(id, userId(authentication));
     }
 
     /** Id user dari token yang dipakai; null kalau request tanpa login. */

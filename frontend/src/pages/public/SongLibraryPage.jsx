@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
 import SearchField from '../../components/search/SearchField.jsx'
+import SongCover from '../../components/song/SongCover.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { genreService } from '../../services/genreService.js'
 import { songService } from '../../services/songService.js'
@@ -172,12 +173,13 @@ export default function SongLibraryPage() {
               to={ROUTES.SONG_DETAIL(song.id)}
               className="group flex items-center gap-4 rounded-[12px] border border-app-border/40 bg-app-card p-3.5 transition-all duration-150 hover:border-app-border hover:bg-app-elevated"
             >
-              <div
-                className="flex size-[54px] shrink-0 items-center justify-center rounded-[8px]"
-                style={{ backgroundColor: song.artwork }}
-              >
-                <span className="font-display text-[22px] font-bold leading-none text-white">♫</span>
-              </div>
+              <SongCover
+                cover={song.cover}
+                artwork={song.artwork}
+                title={song.title}
+                className="size-[54px] shrink-0 rounded-[8px]"
+                iconClassName="text-[22px]"
+              />
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold leading-[22px] text-app-text transition-colors group-hover:text-app-accent">

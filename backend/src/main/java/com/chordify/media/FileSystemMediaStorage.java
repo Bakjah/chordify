@@ -27,8 +27,12 @@ import org.springframework.stereotype.Component;
 public class FileSystemMediaStorage implements MediaStorage {
 
     /** Ekstensi audio yang boleh diunggah. */
-    private static final Set<String> ALLOWED_EXTENSIONS =
+    private static final Set<String> ALLOWED_AUDIO_EXTENSIONS =
             Set.of("mp3", "mp4", "m4a", "mp4a", "aac", "wav", "ogg", "flac");
+
+    /** Ekstensi gambar cover yang boleh diunggah. */
+    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS =
+            Set.of("png", "jpg", "jpeg", "webp", "gif");
 
     private final Path root;
 
@@ -39,7 +43,13 @@ public class FileSystemMediaStorage implements MediaStorage {
     @Override
     public StoredMedia store(String namespace, String filename, String contentType, byte[] content) {
         String extension = extensionOf(filename);
-        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+        if ("covers".equals(namespace)) {
+            if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST,
+                        "Format gambar belum didukung. Pakai png, jpg, jpeg, webp, atau gif.");
+            }
+        } else if (!ALLOWED_AUDIO_EXTENSIONS.contains(extension)) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "Format audio belum didukung. Pakai mp3, mp4, m4a, mp4a, aac, wav, ogg, atau flac.");
@@ -68,7 +78,7 @@ public class FileSystemMediaStorage implements MediaStorage {
 
     @Override
     public void delete(String url) {
-        if (url == null || url.isBlank()) {
+        if (url == null || url.isBlank() || url.startsWith("/uploads/covers/seed-")) {
             return;
         }
         Path target = resolve(url);
@@ -114,6 +124,10 @@ public class FileSystemMediaStorage implements MediaStorage {
             case "wav" -> "audio/wav";
             case "ogg" -> "audio/ogg";
             case "flac" -> "audio/flac";
+            case "png" -> "image/png";
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "webp" -> "image/webp";
+            case "gif" -> "image/gif";
             default -> "application/octet-stream";
         };
     }

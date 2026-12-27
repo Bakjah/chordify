@@ -227,6 +227,41 @@ public class SongService implements Searchable<Song> {
         mediaStorage.delete(previous);
     }
 
+    /** Mengunggah atau mengganti gambar cover album/lagu. */
+    @Transactional
+    public MediaResponse attachCover(Long songId,
+                                     String filename,
+                                     String contentType,
+                                     byte[] content,
+                                     Long userId) {
+        Song song = findSong(songId);
+        ensureCanModify(song, userId);
+
+        String previous = song.getCoverPath();
+        StoredMedia stored = mediaStorage.store("covers", filename, contentType, content);
+
+        song.setCoverPath(stored.url());
+        songRepository.save(song);
+
+        if (previous != null && !previous.equals(stored.url())) {
+            mediaStorage.delete(previous);
+        }
+        return MediaResponse.from(stored);
+    }
+
+    /** Menghapus gambar cover lagu (kembali memakai ikon musik bawaan). */
+    @Transactional
+    public void removeCover(Long songId, Long userId) {
+        Song song = findSong(songId);
+        ensureCanModify(song, userId);
+
+        String previous = song.getCoverPath();
+        song.setCoverPath(null);
+        songRepository.save(song);
+
+        mediaStorage.delete(previous);
+    }
+
     /** Daftar artis beserta jumlah lagunya. */
     @Transactional(readOnly = true)
     public List<ArtistResponse> listArtists() {

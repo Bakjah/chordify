@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PlaylistCard from '../../components/library/PlaylistCard.jsx'
 import PageShell from '../../components/layout/PageShell.jsx'
 import SongCarousel from '../../components/song/SongCarousel.jsx'
+import SongCover from '../../components/song/SongCover.jsx'
 import { LIBRARY_TABS } from '../../constants/library.js'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
@@ -50,12 +51,13 @@ function LibrarySongCard({ song }) {
       to={ROUTES.SONG_DETAIL(song.id)}
       className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
     >
-      <div
-        className="flex h-[124px] w-full items-center justify-center rounded-[8px]"
-        style={{ backgroundColor: song.artwork || FALLBACK_ARTWORK }}
-      >
-        <span className="font-display text-[36px] leading-none text-white/85">♫</span>
-      </div>
+      <SongCover
+        cover={song.cover}
+        artwork={song.artwork || FALLBACK_ARTWORK}
+        title={song.title}
+        className="h-[124px] w-full rounded-[8px]"
+        iconClassName="text-[36px]"
+      />
       <p className="mt-3 truncate text-[14px] font-semibold leading-[20px] text-app-text">
         {song.title}
       </p>

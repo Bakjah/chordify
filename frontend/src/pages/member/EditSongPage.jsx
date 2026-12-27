@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
+import SongCover from '../../components/song/SongCover.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
 import { genreService } from '../../services/genreService.js'
@@ -9,9 +10,11 @@ import { CHORD_KEYS } from '../../utils/chordTransposer.js'
 import { timeAgo } from '../../utils/formatTime.js'
 import { formatLyrics, parseLyrics, splitInlineChords } from '../../utils/lyricsParser.js'
 
-// Berkas audio playback yang boleh diunggah, sama dengan yang diterima backend.
+// Berkas audio & gambar cover yang boleh diunggah, sama dengan yang diterima backend.
 const AUDIO_ACCEPT = '.mp3,.mp4,.m4a,.mp4a,.aac,.wav,.ogg,.flac'
 const AUDIO_MAX_BYTES = 25 * 1024 * 1024
+const COVER_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif'
+const COVER_MAX_BYTES = 5 * 1024 * 1024
 
 const KEY_OPTIONS = CHORD_KEYS.flatMap((note) => [`${note} Major`, `${note} Minor`])
 const DIFFICULTY_OPTIONS = ['Beginner', 'Easy', 'Intermediate', 'Advanced']
@@ -55,6 +58,18 @@ export default function EditSongPage() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [audioFile, setAudioFile] = useState(null)
+  const [coverFile, setCoverFile] = useState(null)
+  const [coverPreview, setCoverPreview] = useState('')
+
+  useEffect(() => {
+    if (!coverFile) {
+      setCoverPreview('')
+      return undefined
+    }
+    const url = URL.createObjectURL(coverFile)
+    setCoverPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [coverFile])
 
   useEffect(() => {
     let aktif = true
@@ -97,8 +112,8 @@ export default function EditSongPage() {
   }
 
   const dirty = useMemo(
-    () => JSON.stringify(form) !== JSON.stringify(initialForm) || Boolean(audioFile),
-    [form, initialForm, audioFile]
+    () => JSON.stringify(form) !== JSON.stringify(initialForm) || Boolean(audioFile) || Boolean(coverFile),
+    [form, initialForm, audioFile, coverFile]
   )
 
   // Progresi chord dibaca langsung dari editor lirik, urut kemunculan & unik.
@@ -146,7 +161,34 @@ export default function EditSongPage() {
   const resetChanges = () => {
     setForm(initialForm)
     setAudioFile(null)
+    setCoverFile(null)
     setMessage('Perubahan dibatalkan.')
+  }
+
+  const pickCover = (event) => {
+    const file = event.target.files?.[0]
+    setMessage('')
+    if (!file) {
+      setCoverFile(null)
+      return
+    }
+    if (file.size > COVER_MAX_BYTES) {
+      setCoverFile(null)
+      setMessage('Ukuran foto cover maksimal 5 MB.')
+      return
+    }
+    setCoverFile(file)
+  }
+
+  const removeCover = async () => {
+    try {
+      await songService.removeCover(id)
+      setSong((prev) => ({ ...prev, cover: null }))
+      setCoverFile(null)
+      setMessage('Foto cover dihapus (kembali ke logo musik).')
+    } catch (err) {
+      setMessage(getErrorMessage(err, 'Foto cover tidak dapat dihapus.'))
+    }
   }
 
   const pickAudio = (event) => {
@@ -192,7 +234,10 @@ export default function EditSongPage() {
         capo: Number(form.capo) || 0,
         lyrics: parseLyrics(form.lyrics),
       })
-      // Audio baru dipasang setelah data lagu tersimpan.
+      // Cover & audio baru dipasang setelah data lagu tersimpan.
+      if (coverFile) {
+        await songService.uploadCover(id, coverFile)
+      }
       if (audioFile) {
         await songService.uploadMedia(id, audioFile)
       }
@@ -403,6 +448,43 @@ export default function EditSongPage() {
               </div>
             </section>
 
+            {/* Cover image */}
+            <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
+                Cover image
+              </h2>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                Upload foto cover album/lagu (PNG, JPG, WebP). Jika dihapus, kembali memakai logo musik bawaan.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <input
+                  id="edit-cover"
+                  type="file"
+                  accept={COVER_ACCEPT}
+                  onChange={pickCover}
+                  className="max-w-full text-[12px] text-app-muted file:mr-3 file:cursor-pointer file:rounded-[8px] file:border-0 file:bg-[#1f1f1f] file:px-3.5 file:py-2 file:text-[12px] file:font-medium file:text-app-text file:transition-colors hover:file:bg-[#2c2c2c]"
+                />
+                {song?.cover && (
+                  <button
+                    type="button"
+                    onClick={removeCover}
+                    className="h-[36px] rounded-[8px] bg-[#1f1f1f] px-4 text-[12px] font-medium text-app-text transition-colors hover:text-[#ef4444]"
+                  >
+                    Remove cover
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-3 text-[11px] leading-[18px] text-app-muted">
+                {coverFile
+                  ? `Diganti dengan: ${coverFile.name}`
+                  : song?.cover
+                    ? 'Cover terpasang. Pilih gambar baru untuk mengganti.'
+                    : 'Belum ada cover (memakai logo musik). Maksimal 5 MB.'}
+              </p>
+            </section>
+
             {/* Audio playback */}
             <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
               <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
@@ -503,12 +585,13 @@ export default function EditSongPage() {
                 LIVE PREVIEW
               </p>
 
-              <div
-                className="mt-3.5 flex h-[140px] w-full items-center justify-center rounded-[10px]"
-                style={{ backgroundColor: song?.artwork || '#124726' }}
-              >
-                <span className="font-mono text-[42px] font-bold leading-none text-white/80">♫</span>
-              </div>
+              <SongCover
+                cover={coverPreview || song?.cover}
+                artwork={song?.artwork || '#124726'}
+                title={form.title || 'Live preview'}
+                className="mt-3.5 h-[140px] w-full rounded-[10px]"
+                iconClassName="text-[42px]"
+              />
 
               <p className="mt-4 truncate text-[20px] font-semibold leading-[28px] text-app-text">
                 {form.title || '—'}

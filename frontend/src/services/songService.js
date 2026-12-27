@@ -30,6 +30,16 @@ export const songService = {
   },
   // Menghapus berkas audio playback.
   removeMedia: (id) => api.delete(`/songs/${id}/media`).then(() => undefined),
+  // Mengunggah foto cover album/lagu (png, jpg, webp, gif).
+  uploadCover: (id, file) => {
+    const data = new FormData()
+    data.append('file', file)
+    return api
+      .post(`/songs/${id}/cover`, data, { headers: { 'Content-Type': undefined } })
+      .then((r) => r.data)
+  },
+  // Menghapus foto cover lagu (kembali memakai ikon musik bawaan).
+  removeCover: (id) => api.delete(`/songs/${id}/cover`).then(() => undefined),
 }
 
 export const artistService = {

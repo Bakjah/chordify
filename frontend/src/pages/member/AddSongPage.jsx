@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
+import SongCover from '../../components/song/SongCover.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
 import { genreService } from '../../services/genreService.js'
@@ -14,9 +15,11 @@ const DEFAULT_GENRES = ['Pop', 'Pop Rock', 'Rock', 'Indie', 'Alternative', 'Acou
 const DIFFICULTY_OPTIONS = ['Beginner', 'Easy', 'Intermediate', 'Advanced']
 const KEY_OPTIONS = CHORD_KEYS.flatMap((note) => [`${note} Major`, `${note} Minor`])
 
-// Berkas audio playback yang boleh diunggah, sama dengan yang diterima backend.
+// Berkas audio & gambar cover yang boleh diunggah, sama dengan yang diterima backend.
 const AUDIO_ACCEPT = '.mp3,.mp4,.m4a,.mp4a,.aac,.wav,.ogg,.flac'
 const AUDIO_MAX_BYTES = 25 * 1024 * 1024
+const COVER_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif'
+const COVER_MAX_BYTES = 5 * 1024 * 1024
 
 const FIELD_CLASS =
   'mt-1.5 h-[44px] w-full rounded-[8px] border border-transparent bg-app-elevated px-3.5 text-[13px] leading-[20px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70'
@@ -36,7 +39,19 @@ export default function AddSongPage() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [audio, setAudio] = useState(null)
+  const [cover, setCover] = useState(null)
+  const [coverPreview, setCoverPreview] = useState('')
   const [genres, setGenres] = useState(DEFAULT_GENRES)
+
+  useEffect(() => {
+    if (!cover) {
+      setCoverPreview('')
+      return undefined
+    }
+    const url = URL.createObjectURL(cover)
+    setCoverPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [cover])
 
   useEffect(() => {
     let aktif = true
@@ -73,6 +88,21 @@ export default function AddSongPage() {
     setAudio(file)
   }
 
+  const pickCover = (event) => {
+    const file = event.target.files?.[0]
+    setMessage('')
+    if (!file) {
+      setCover(null)
+      return
+    }
+    if (file.size > COVER_MAX_BYTES) {
+      setCover(null)
+      setMessage('Ukuran foto cover maksimal 5 MB.')
+      return
+    }
+    setCover(file)
+  }
+
   const submit = async (event) => {
     event.preventDefault()
     if (!form.title.trim() || !form.artist.trim() || !form.genre) {
@@ -91,7 +121,10 @@ export default function AddSongPage() {
         artwork: '#315a52',
         lyrics: parseLyrics(form.lyrics),
       })
-      // Audio diunggah setelah lagu dibuat, karena endpointnya butuh id lagu.
+      // Foto cover & audio diunggah setelah lagu dibuat, karena endpointnya butuh id lagu.
+      if (cover) {
+        await songService.uploadCover(created.id, cover)
+      }
       if (audio) {
         await songService.uploadMedia(created.id, audio)
       }
@@ -233,6 +266,35 @@ export default function AddSongPage() {
                 onChange={update('lyrics')}
                 placeholder={'Place chord names on their own lines above the lyrics,\nor inline in brackets, e.g. "Dan terjadi lagi [G]".\n\n[G]  Add your chord progression here...\n     Write the song lyrics here...'}
               />
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS} htmlFor="song-cover">
+                Album / cover image (optional, PNG/JPG/WebP)
+              </label>
+              <div className="mt-2 flex flex-wrap items-center gap-4">
+                <SongCover
+                  cover={coverPreview}
+                  artwork="#315a52"
+                  title={form.title || 'Cover preview'}
+                  className="size-[64px] shrink-0 rounded-[10px] border border-app-border/60"
+                  iconClassName="text-[24px]"
+                />
+                <div className="min-w-0 flex-1">
+                  <input
+                    id="song-cover"
+                    type="file"
+                    accept={COVER_ACCEPT}
+                    onChange={pickCover}
+                    className="max-w-full text-[12px] text-app-muted file:mr-3 file:cursor-pointer file:rounded-[8px] file:border-0 file:bg-app-elevated file:px-3.5 file:py-2 file:text-[12px] file:font-medium file:text-app-text file:transition-colors hover:file:bg-[#333333]"
+                  />
+                  <p className="mt-1 text-[11px] text-app-muted">
+                    {cover
+                      ? cover.name
+                      : 'Kosongkan untuk memakai logo musik bawaan. Maksimal 5 MB.'}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div>

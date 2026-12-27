@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import PageShell from '../../components/layout/PageShell.jsx'
 import PlaybackPanel from '../../components/song/PlaybackPanel.jsx'
 import ReportSongModal from '../../components/song/ReportSongModal.jsx'
+import SongCover from '../../components/song/SongCover.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { getErrorMessage } from '../../services/api.js'
@@ -199,14 +200,13 @@ export default function SongDetailPage() {
         {/* Hero */}
         <section className="flex flex-col justify-between gap-5 rounded-[16px] border border-white/5 bg-[#203a32] p-6 sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-5">
-            <div
-              className="flex size-[104px] shrink-0 items-center justify-center rounded-[12px] shadow-md shadow-black/25 sm:size-[132px]"
-              style={{ backgroundColor: song.artwork }}
-            >
-              <span className="font-mono text-[38px] font-bold leading-none text-white sm:text-[42px]">
-                ♫
-              </span>
-            </div>
+            <SongCover
+              cover={song.cover}
+              artwork={song.artwork}
+              title={song.title}
+              className="size-[104px] shrink-0 rounded-[12px] shadow-md shadow-black/25 sm:size-[132px]"
+              iconClassName="text-[38px] sm:text-[42px]"
+            />
 
             <div className="min-w-0">
               <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-[#1ed760]">

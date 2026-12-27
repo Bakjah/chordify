@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants/routes.js'
+import SongCover from './SongCover.jsx'
 
 const META_TONES = {
   contributor: 'font-medium text-app-accent',
@@ -16,12 +17,13 @@ export default function SongCard({ song, variant = 'contributor' }) {
       to={ROUTES.SONG_DETAIL(song.id)}
       className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
     >
-      <div
-        className="flex h-[132px] w-full items-center justify-center rounded-[8px] transition-transform duration-200 group-hover:scale-[1.01]"
-        style={{ backgroundColor: song.artwork }}
-      >
-        <span className="font-display text-[40px] font-bold leading-none text-white/95">♫</span>
-      </div>
+      <SongCover
+        cover={song.cover}
+        artwork={song.artwork}
+        title={song.title}
+        className="h-[132px] w-full rounded-[8px] transition-transform duration-200 group-hover:scale-[1.01]"
+        iconClassName="text-[40px]"
+      />
 
       <p className="mt-3.5 truncate text-[15px] font-semibold leading-[22px] text-app-text">
         {song.title}
