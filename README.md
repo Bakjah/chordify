@@ -28,15 +28,18 @@ npm run dev                   # http://localhost:5173
 ```
 
 Akun admin awal (dibuat otomatis): `admin@chordify.local` / `Admin12345!`  — ganti lewat env `ADMIN_*`.
+Akun contoh (password `Chordify123!`): `bagja@mail.com` (Admin), `nadya@mail.com`, `dimas@mail.com`, `team@noah.id` (Verified), `user@mail.com`.
 
-## Status halaman (Figma: Desktop UI)
+## Status halaman
 
-| Node | Halaman | Status |
+| Halaman | Route | Status |
 |---|---|---|
-| Desktop / 00 | Welcome Landing | ✅ dibuat |
-| Desktop / 12 | Login | ✅ dibuat (terhubung ke `/api/auth/login`) |
-| Desktop / 13 | Register | 🔲 placeholder (endpoint backend sudah ada) |
-| Desktop / 01–11, 14–18 | Lainnya | 🔲 placeholder |
+| Welcome Landing, Login, Register | `/`, `/login`, `/register` | ✅ selesai |
+| Home, Song Library, Song Detail (Transpose, Capo, Playback, Report) | `/home`, `/songs`, `/songs/:id` | ✅ selesai |
+| Personal Library (Favorites, Playlists, Recently Viewed) | `/library`, `/favorites`, `/playlists` | ✅ selesai |
+| Contributions (My Contributions, Add Song, Edit Song) | `/contributions`, `/songs/new`, `/songs/:id/edit` | ✅ selesai |
+| Public Profile, Verification Request, Notifications | `/profile/:username`, `/verification`, `/notifications` | ✅ selesai |
+| Admin Console (Dashboard, Songs, Artists, Genres, Users, Reports, Verification) | `/admin/*` | ✅ selesai |
 
 ## Struktur
 

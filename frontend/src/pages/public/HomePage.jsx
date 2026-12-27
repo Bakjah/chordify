@@ -18,7 +18,7 @@ function greeting() {
 export default function HomePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const name = user?.username || 'Bagja'
+  const name = user?.username || ''
   const [songs, setSongs] = useState([])
   const [keyword, setKeyword] = useState('')
 
@@ -48,54 +48,57 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <div className="mt-[28px] pb-16">
-      <h1 className="text-[34px] font-bold leading-[46px] text-app-text">
-        {greeting()}, {name}.
-      </h1>
-      <p className="text-[15px] leading-[22px] text-app-muted">
-        Find your next song, learn a new chord, and keep playing.
-      </p>
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+          {greeting()}{name ? `, ${name}` : ''}.
+        </h1>
+        <p className="mt-1 text-[14px] leading-[22px] text-app-muted sm:text-[15px]">
+          Find your next song, learn a new chord, and keep playing.
+        </p>
 
-      <SearchField
-        value={keyword}
-        onChange={setKeyword}
-        onSubmit={submitSearch}
-        placeholder="Search songs, artists, or chord progressions"
-        className="mt-[22px] h-[58px] w-full rounded-[12px] bg-app-card pl-[25px]"
-        inputClassName="text-[15px]"
-      />
+        <SearchField
+          value={keyword}
+          onChange={setKeyword}
+          onSubmit={submitSearch}
+          placeholder="Search songs, artists, or chord progressions"
+          className="mt-6 h-[54px] w-full rounded-[12px] border border-app-border/60 bg-app-card px-5 transition-colors focus-within:border-app-accent/70"
+          inputClassName="text-[14px] sm:text-[15px]"
+        />
 
-      <div className="mt-[40px]">
-        <SongCarousel
-          title="Recently Added"
-          action={
-            <Link to={ROUTES.SONGS} className="font-mono text-[10px] leading-[20px] text-app-accent">
-              SEE ALL&nbsp;&nbsp;→
-            </Link>
-          }
-        >
-          {recentSongs.map((song) => (
-            <SongCard
-              key={song.id}
-              song={{ ...song, meta: song.verified ? '✓ Verified Musician' : `by ${song.contributor}` }}
-              variant={song.verified ? 'verified' : 'contributor'}
-            />
-          ))}
-        </SongCarousel>
+        <div className="mt-9">
+          <SongCarousel
+            title="Recently Added"
+            action={
+              <Link
+                to={ROUTES.SONGS}
+                className="font-mono text-[10px] font-semibold tracking-wide text-app-accent transition-opacity hover:opacity-80"
+              >
+                SEE ALL&nbsp;&nbsp;→
+              </Link>
+            }
+          >
+            {recentSongs.map((song) => (
+              <SongCard
+                key={song.id}
+                song={{ ...song, meta: song.verified ? '✓ Verified Musician' : `by ${song.contributor}` }}
+                variant={song.verified ? 'verified' : 'contributor'}
+              />
+            ))}
+          </SongCarousel>
+        </div>
+
+        <div className="mt-9">
+          <SongCarousel title="Popular with guitarists">
+            {popularSongs.map((song) => (
+              <SongCard
+                key={song.id}
+                song={{ ...song, meta: 'Community contribution' }}
+                variant="community"
+              />
+            ))}
+          </SongCarousel>
+        </div>
       </div>
-
-      <div className="mt-[40px]">
-        <SongCarousel title="Popular with guitarists">
-          {popularSongs.map((song) => (
-            <SongCard
-              key={song.id}
-              song={{ ...song, meta: 'Community contribution' }}
-              variant="community"
-            />
-          ))}
-        </SongCarousel>
-      </div>
-    </div>
     </PageShell>
   )
 }

@@ -60,21 +60,21 @@ export default function AdminManageSongsPage() {
 
   return (
     <PageShell>
-      <div className="pb-16">
-        <h1 className="mt-[28px] text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Manage Songs
         </h1>
-        {error && <p className="mt-[12px] text-[13px] text-app-muted">{error}</p>}
+        {error && <p className="mt-3 text-[13px] text-[#ef4444]">{error}</p>}
         <AdminTable
           columns={COLUMNS}
           rows={rows}
-          searchPlaceholder="⌕  Search manage songs..."
+          searchPlaceholder="Search manage songs..."
           renderActions={(row) =>
             row.status === 'PUBLISHED' ? (
               <button
                 type="button"
                 onClick={() => changeStatus(row.id, 'REJECTED')}
-                className="font-mono text-[9px] text-[#ef4444]"
+                className="rounded-[6px] bg-[#ef4444]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#ef4444] transition-colors hover:bg-[#ef4444]/25"
               >
                 REJECT
               </button>
@@ -82,7 +82,7 @@ export default function AdminManageSongsPage() {
               <button
                 type="button"
                 onClick={() => changeStatus(row.id, 'PUBLISHED')}
-                className="font-mono text-[9px] text-app-accent"
+                className="rounded-[6px] bg-app-accent/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-app-accent transition-colors hover:bg-app-accent/25"
               >
                 PUBLISH
               </button>

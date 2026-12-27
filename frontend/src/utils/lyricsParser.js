@@ -1,9 +1,10 @@
 // Mengubah blok teks "chord di atas lirik" menjadi pasangan chord + baris lirik
 // yang dipakai backend, dan sebaliknya.
 //
-// Format teks: baris yang isinya hanya nama chord dianggap sebagai chord untuk
-// baris lirik di bawahnya. Tanda kurung siku boleh dipakai, jadi "[G]" sama
-// dengan "G".
+// Format teks: baris yang isinya hanya nama chord (boleh lebih dari satu dan
+// boleh ada spasi di depan/tengah untuk meluruskan dengan lirik) dianggap
+// sebagai baris chord untuk lirik di bawahnya. Tanda kurung siku opsional,
+// jadi "   [G]" sama dengan "   G" dan spasi di depannya tetap dipertahankan.
 //
 // Chord yang ditulis di dalam baris lirik (misal "teks [G] lanjut") tidak
 // diangkat ke baris di atasnya, karena posisinya menentukan; chord seperti ini
@@ -13,9 +14,24 @@ const CHORD_PATTERN = /^[A-G][#b]?(\/[A-G][#b]?)?(m|maj|min|sus|dim|aug|add\d+|\
 // Chord di dalam kurung siku, misalnya "[G]" atau "[Am7]".
 const INLINE_CHORD_PATTERN = /\[([^\]\n]{1,12})\]/g
 
+function stripBrackets(token) {
+  return token.replace(/^\[/, '').replace(/\]$/, '')
+}
+
 function isChordLine(line) {
-  const cleaned = line.replace(/^\[/, '').replace(/\]$/, '').trim()
-  return cleaned.length > 0 && CHORD_PATTERN.test(cleaned)
+  const trimmed = line.trim()
+  if (!trimmed) return false
+  const tokens = trimmed.split(/\s+/)
+  return tokens.every((token) => {
+    const cleaned = stripBrackets(token)
+    return cleaned.length > 0 && CHORD_PATTERN.test(cleaned)
+  })
+}
+
+// Menghapus kurung siku pada setiap token chord tanpa menghilangkan spasi
+// di depan maupun spasi antar-chord.
+function normalizeChordLine(raw) {
+  return raw.replace(/\S+/g, (token) => stripBrackets(token)).replace(/\s+$/, '')
 }
 
 /**
@@ -60,12 +76,12 @@ export function parseLyrics(text) {
   let pendingChord = ''
 
   for (const raw of String(text || '').split('\n')) {
-    // Baris kosong diabaikan, tapi baris lyric yang ada spasi di depan
-    // disimpan apa adanya supaya posisi chord di dalam baris tetap utuh.
+    // Baris kosong diabaikan, tapi spasi di depan baris chord dan lirik
+    // tetap disimpan apa adanya supaya posisi chord terhadap lirik utuh.
     const trimmed = raw.trim()
     if (!trimmed) continue
-    if (isChordLine(trimmed)) {
-      pendingChord = trimmed.replace(/^\[/, '').replace(/\]$/, '').trim()
+    if (isChordLine(raw)) {
+      pendingChord = normalizeChordLine(raw)
       continue
     }
     rows.push({ chord: pendingChord, line: raw })
@@ -82,13 +98,18 @@ export function parseLyrics(text) {
 }
 
 /**
- * Menyusun baris lirik kembali menjadi teks editor.
+ * Menyusun baris lirik kembali menjadi teks editor, mempertahankan spasi
+ * di depan dan di antara chord.
  *
  * @param {{chord: string, line: string}[]} lyrics baris dari API
  * @returns {string} teks siap diletakkan di textarea
  */
 export function formatLyrics(lyrics) {
   return (lyrics || [])
-    .map(({ chord, line }) => (chord ? `[${chord}]\n${line}` : line))
+    .map(({ chord, line }) => {
+      if (!chord || !chord.trim()) return line
+      const formattedChord = chord.replace(/\S+/g, (token) => `[${stripBrackets(token)}]`)
+      return `${formattedChord}\n${line}`
+    })
     .join('\n')
 }

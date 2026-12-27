@@ -57,21 +57,23 @@ export default function AdminManageUsersPage() {
 
   return (
     <PageShell>
-      <div className="pb-16">
-        <h1 className="mt-[28px] text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Manage Users
         </h1>
-        {error && <p className="mt-[12px] text-[13px] text-app-muted">{error}</p>}
+        {error && <p className="mt-3 text-[13px] text-[#ef4444]">{error}</p>}
         <AdminTable
           columns={COLUMNS}
           rows={rows}
-          searchPlaceholder="⌕  Search manage users..."
+          searchPlaceholder="Search manage users..."
           renderActions={(row) => (
             <button
               type="button"
               onClick={() => toggleActive(row.id, row.status !== 'ACTIVE')}
-              className={`font-mono text-[9px] ${
-                row.status === 'ACTIVE' ? 'text-[#ef4444]' : 'text-app-accent'
+              className={`rounded-[6px] px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                row.status === 'ACTIVE'
+                  ? 'bg-[#ef4444]/15 text-[#ef4444] hover:bg-[#ef4444]/25'
+                  : 'bg-app-accent/15 text-app-accent hover:bg-app-accent/25'
               }`}
             >
               {row.status === 'ACTIVE' ? 'DEACTIVATE' : 'ACTIVATE'}

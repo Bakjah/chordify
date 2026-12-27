@@ -62,9 +62,9 @@ export default function PlaybackPanel({ song }) {
 
   if (!src) {
     return (
-      <div className="h-[130px] rounded-[14px] bg-app-card px-[29px] pt-[24px]">
-        <p className="text-[8px] font-bold leading-[14px] text-[#9e9e9e]">PLAYBACK</p>
-        <p className="mt-[10px] text-[11px] leading-[16px] text-app-muted">
+      <div className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+        <p className="font-mono text-[10px] font-bold tracking-[0.08em] text-[#9e9e9e]">PLAYBACK</p>
+        <p className="mt-2 text-[12px] leading-[18px] text-app-muted">
           Belum ada audio untuk lagu ini.
         </p>
       </div>
@@ -74,8 +74,8 @@ export default function PlaybackPanel({ song }) {
   const ratio = duration > 0 ? Math.min(time / duration, 1) : 0
 
   return (
-    <div className="h-[150px] rounded-[14px] bg-app-card px-[29px] pt-[24px]">
-      <p className="text-[8px] font-bold leading-[14px] text-[#9e9e9e]">PLAYBACK</p>
+    <div className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+      <p className="font-mono text-[10px] font-bold tracking-[0.08em] text-[#9e9e9e]">PLAYBACK</p>
 
       <audio
         ref={audioRef}

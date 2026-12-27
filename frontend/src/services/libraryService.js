@@ -1,6 +1,6 @@
 import api from './api.js'
 
-// Lapisan data library pribadi member: favorit, playlist, setlist, dan riwayat.
+// Lapisan data library pribadi member: favorit, playlist, dan riwayat.
 // Semua endpoint di /api/library hanya bisa dipakai user yang sudah login.
 export const libraryService = {
   // --- Favorit ---
@@ -18,17 +18,6 @@ export const libraryService = {
     api.post(`/library/playlists/${id}/songs/${songId}`).then((r) => r.data),
   removeSongFromPlaylist: (id, songId) =>
     api.delete(`/library/playlists/${id}/songs/${songId}`).then((r) => r.data),
-
-  // --- Setlist ---
-  setlists: () => api.get('/library/setlists').then((r) => r.data),
-  createSetlist: (payload) => api.post('/library/setlists', payload).then((r) => r.data),
-  updateSetlist: (id, payload) => api.put(`/library/setlists/${id}`, payload).then((r) => r.data),
-  deleteSetlist: (id) => api.delete(`/library/setlists/${id}`).then((r) => r.data),
-  setlistSongs: (id) => api.get(`/library/setlists/${id}/songs`).then((r) => r.data),
-  addSongToSetlist: (id, songId) =>
-    api.post(`/library/setlists/${id}/songs/${songId}`).then((r) => r.data),
-  removeSongFromSetlist: (id, songId) =>
-    api.delete(`/library/setlists/${id}/songs/${songId}`).then((r) => r.data),
 
   // --- Riwayat lagu yang terakhir dilihat ---
   history: (limit = 20) => api.get('/library/history', { params: { limit } }).then((r) => r.data),

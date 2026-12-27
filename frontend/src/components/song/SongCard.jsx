@@ -14,22 +14,22 @@ export default function SongCard({ song, variant = 'contributor' }) {
   return (
     <Link
       to={ROUTES.SONG_DETAIL(song.id)}
-      className="relative block h-[255px] w-[205px] shrink-0 rounded-[12px] bg-app-card transition-colors hover:bg-app-elevated"
+      className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
     >
       <div
-        className="absolute left-[12px] right-[12px] top-[12px] flex h-[130px] items-center justify-center rounded-[8px]"
+        className="flex h-[132px] w-full items-center justify-center rounded-[8px] transition-transform duration-200 group-hover:scale-[1.01]"
         style={{ backgroundColor: song.artwork }}
       >
-        <span className="font-display text-[40px] font-bold leading-none text-white">♫</span>
+        <span className="font-display text-[40px] font-bold leading-none text-white/95">♫</span>
       </div>
 
-      <p className="absolute left-[14px] top-[164px] w-[178px] truncate text-[15px] font-semibold leading-[22px] text-app-text">
+      <p className="mt-3.5 truncate text-[15px] font-semibold leading-[22px] text-app-text">
         {song.title}
       </p>
-      <p className="absolute left-[14px] top-[188px] w-[178px] truncate text-[12px] leading-[20px] text-app-muted">
+      <p className="mt-0.5 truncate text-[12px] leading-[18px] text-app-muted">
         {song.artist}
       </p>
-      <p className={`absolute left-[14px] top-[215px] w-[178px] truncate text-[10px] leading-[20px] ${tone}`}>
+      <p className={`mt-2.5 truncate text-[11px] leading-[16px] ${tone}`}>
         {meta}
       </p>
     </Link>

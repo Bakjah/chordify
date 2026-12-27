@@ -2,7 +2,7 @@
 
 import { ROUTES } from './routes.js'
 
-export const LIBRARY_TABS = ['Overview', 'Favorites', 'Playlists', 'Setlists', 'Recently Viewed']
+export const LIBRARY_TABS = ['Overview', 'Favorites', 'Playlists', 'Recently Viewed']
 
 export const VERIFICATION_CATEGORIES = [
   'Verified Artist',
@@ -19,7 +19,6 @@ export const MEMBER_NAV = [
   { label: 'My Library', to: ROUTES.LIBRARY },
   { label: 'My Favorites', to: ROUTES.FAVORITES },
   { label: 'My Playlists', to: ROUTES.PLAYLISTS },
-  { label: 'My Setlists', to: ROUTES.SETLISTS },
   { label: 'My Contributions', to: ROUTES.CONTRIBUTIONS },
   { label: 'Add Song', to: ROUTES.ADD_SONG },
   { label: 'Verification Request', to: ROUTES.VERIFICATION },

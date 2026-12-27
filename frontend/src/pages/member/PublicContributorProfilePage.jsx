@@ -36,57 +36,64 @@ export default function PublicContributorProfilePage() {
   const badge = verified ? `✓ VERIFIED ${(profile.verifiedCategory || 'MEMBER').toUpperCase()}` : 'CHORDIFY CONTRIBUTOR'
 
   return (
-    <div className="-mt-[76px]">
-      <section className="relative h-[340px] w-full bg-[#203a32]">
-        <div className="absolute left-[49px] top-[155px] flex size-[132px] items-center justify-center rounded-[66px] bg-[#315a52]">
-          <span className="font-display text-[55px] font-bold leading-[80px] text-white">
-            {username.charAt(0).toUpperCase()}
-          </span>
+    <div className="pb-16">
+      <section className="border-b border-white/5 bg-[#203a32]">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6 lg:px-9 lg:py-12">
+          <div className="flex size-[104px] shrink-0 items-center justify-center rounded-full bg-[#315a52] shadow-lg shadow-black/25 sm:size-[128px]">
+            <span className="font-display text-[44px] font-bold leading-none text-white sm:text-[54px]">
+              {username.charAt(0).toUpperCase()}
+            </span>
+          </div>
+
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-bold tracking-[0.08em] text-[#1ed760]">
+              CHORDIFY CONTRIBUTOR
+            </p>
+            <h1 className="mt-1 truncate text-[28px] font-bold leading-tight text-white sm:text-[36px]">
+              {username}
+            </h1>
+
+            <span className="mt-2.5 inline-flex h-[28px] items-center rounded-full bg-[#183c55] px-3.5 font-mono text-[10px] font-bold tracking-wide text-[#60a5fa]">
+              {badge}
+            </span>
+
+            <p className="mt-3 max-w-[620px] text-[13px] leading-[20px] text-white/90">
+              {profile?.bio || 'Guitar enthusiast sharing chords and discovering new music.'}
+            </p>
+          </div>
         </div>
-
-        <p className="absolute left-[219px] top-[160px] font-mono text-[10px] font-bold leading-[20px] text-[#1ed760]">
-          CHORDIFY CONTRIBUTOR
-        </p>
-        <h1 className="absolute left-[219px] top-[188px] text-[36px] font-bold leading-[52px] text-white">
-          {username}
-        </h1>
-
-        <div className="absolute left-[219px] top-[238px] h-[28px] w-[230px] rounded-[14px] bg-[#183c55]">
-          <p className="ml-[13px] font-mono text-[10px] font-bold leading-[20px] text-[#60a5fa]">
-            {badge}
-          </p>
-        </div>
-
-        <p className="absolute left-[219px] top-[286px] text-[13px] leading-[20px] text-white">
-          {profile?.bio || 'Guitar enthusiast sharing chords and discovering new music.'}
-        </p>
       </section>
 
-      <div className="pl-[49px] pr-[75px] pb-16">
-        {error && <p className="mt-[24px] text-[13px] text-app-muted">{error}</p>}
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-9">
+        {error && <p className="mt-6 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <p className="mt-[30px] font-mono text-[11px] font-medium leading-[20px] text-app-muted">
-          {profile?.contributions ?? 0} CONTRIBUTIONS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; MEMBER SINCE{' '}
-          {formatMonth(profile?.memberSince).toUpperCase()}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{' '}
-          {profile?.favorites ?? 0} FAVORITES
-        </p>
+        <div className="mt-7 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[11px] font-medium text-app-muted">
+          <span>{profile?.contributions ?? 0} CONTRIBUTIONS</span>
+          <span>MEMBER SINCE {formatMonth(profile?.memberSince).toUpperCase()}</span>
+          <span>{profile?.favorites ?? 0} FAVORITES</span>
+        </div>
 
-        <h2 className="mt-[45px] text-[22px] font-bold leading-[32px] text-app-text">
+        <h2 className="mt-9 text-[22px] font-bold leading-tight text-app-text">
           Songs contributed
         </h2>
 
-        <div className="mt-[18px] flex flex-col gap-[18px]">
+        <div className="mt-4 flex flex-col gap-3.5">
           {(profile?.songs || []).map((song) => (
-            <div key={song.id} className="relative h-[72px] w-[1080px] rounded-[10px] bg-app-card">
-              <p className="absolute left-[22px] top-[15px] text-[14px] font-semibold leading-[20px] text-app-text">
-                {song.title} — {song.artist}
-              </p>
-              <p className="absolute left-[22px] top-[41px] text-[11px] leading-[20px] text-app-muted">
-                Guitar chords&nbsp; • &nbsp;Updated recently
-              </p>
+            <div
+              key={song.id}
+              className="flex flex-col justify-between gap-3 rounded-[12px] border border-app-border/40 bg-app-card px-5 py-4 transition-colors hover:border-app-border hover:bg-app-elevated/60 sm:flex-row sm:items-center"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[14px] font-semibold leading-[20px] text-app-text">
+                  {song.title} — {song.artist}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-[18px] text-app-muted">
+                  Guitar chords&nbsp; • &nbsp;Updated recently
+                </p>
+              </div>
               <Link
                 to={ROUTES.SONG_DETAIL(song.id)}
-                className="absolute right-[20px] top-[28px] font-mono text-[10px] font-medium leading-[20px] text-app-accent"
+                className="shrink-0 font-mono text-[11px] font-medium text-app-accent transition-opacity hover:opacity-80"
               >
                 VIEW SONG&nbsp; →
               </Link>
@@ -94,7 +101,7 @@ export default function PublicContributorProfilePage() {
           ))}
 
           {profile && profile.songs.length === 0 && (
-            <p className="text-[13px] leading-[20px] text-app-muted">
+            <p className="rounded-[12px] border border-app-border/40 bg-app-card/50 py-10 text-center text-[13px] text-app-muted">
               Belum ada lagu yang dipublish.
             </p>
           )}

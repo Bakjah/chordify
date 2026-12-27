@@ -28,9 +28,8 @@ function shiftNote(note, semitones) {
   return toNote(base + semitones)
 }
 
-export function transposeChord(chord, semitones) {
-  if (!chord || !semitones) return chord
-  return chord
+function shiftSingleChord(token, semitones) {
+  return token
     .split('/')
     .map((part) => {
       const match = part.match(ROOT_PATTERN)
@@ -40,18 +39,23 @@ export function transposeChord(chord, semitones) {
     .join('/')
 }
 
+export function transposeChord(chord, semitones) {
+  if (!chord || !semitones) return chord
+  // Pertahankan spasi di depan dan antar-chord saat transpose.
+  return chord
+    .split(/(\s+)/)
+    .map((part) => (part.trim() ? shiftSingleChord(part, semitones) : part))
+    .join('')
+}
+
 // Chord dihitung dari posisi capo: capo adalah fret terendah yang dipetik,
 // nada bass yang sebenarnya adalah nada capo dikurangi capo.
 export function applyCapo(chord, capo) {
   if (!chord || !capo) return chord
   return chord
-    .split('/')
-    .map((part) => {
-      const match = part.match(ROOT_PATTERN)
-      if (!match) return part
-      return shiftNote(match[1], -capo) + match[2]
-    })
-    .join('/')
+    .split(/(\s+)/)
+    .map((part) => (part.trim() ? shiftSingleChord(part, -capo) : part))
+    .join('')
 }
 
 export const CHORD_KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']

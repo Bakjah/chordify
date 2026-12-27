@@ -11,7 +11,7 @@ const ADMIN_TRAILS = {
 }
 
 const MENU_ITEM =
-  'flex w-full items-center gap-[8px] rounded-[8px] px-[10px] py-[9px] text-left text-[12px] font-semibold leading-[18px] text-app-text hover:bg-app-elevated'
+  'flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-[12px] font-semibold leading-[18px] text-app-text transition-colors hover:bg-app-elevated'
 
 export default function AdminLayout() {
   const { pathname } = useLocation()
@@ -49,42 +49,53 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-app-bg text-app-text">
-      <aside className="hidden h-screen w-[236px] shrink-0 self-start flex-col overflow-y-auto bg-app-sidebar lg:sticky lg:top-0 lg:flex">
-        <div className="px-[26px] pt-[26px]">
-          <p className="text-[25px] font-bold leading-[36px] text-app-text">CHORDIFY</p>
-          <p className="mt-[-2px] h-[20px] font-mono text-[9px] font-bold leading-[20px] text-app-accent">
+      <aside className="hidden h-screen w-[240px] shrink-0 self-start flex-col overflow-y-auto border-r border-app-border/60 bg-app-sidebar lg:sticky lg:top-0 lg:flex">
+        <div className="px-6 pt-7">
+          <p className="text-[24px] font-bold tracking-tight leading-tight text-app-text">CHORDIFY</p>
+          <p className="mt-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-app-accent">
             ADMIN CONSOLE
           </p>
         </div>
 
-        <div className="mx-[24px] mt-[12px] h-px w-[188px] bg-app-border" />
+        <div className="mx-6 mt-4 h-px bg-app-border/70" />
 
-        <nav className="mt-[25px] flex flex-col">
+        <nav className="mt-5 flex flex-col gap-1 px-4">
           {ADMIN_NAV.map((item) => (
-            <NavLink key={item.label} to={item.to} end className="relative block h-[43px]">
+            <NavLink
+              key={item.label}
+              to={item.to}
+              end
+              className={({ isActive }) =>
+                `group flex h-[40px] items-center gap-2.5 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? 'bg-app-card text-app-accent'
+                    : 'text-app-muted hover:bg-app-card/50 hover:text-app-text'
+                }`
+              }
+            >
               {({ isActive }) => (
-                <span
-                  className={`absolute left-[16px] right-[16px] top-0 flex h-[38px] items-center rounded-[8px] pl-[12px] text-[13px] font-medium leading-[20px] ${
-                    isActive ? 'bg-app-card text-app-accent' : 'text-app-muted'
-                  }`}
-                >
-                  <span className="whitespace-pre">{isActive ? '●  ' : '   '}</span>
-                  {item.label}
-                </span>
+                <>
+                  <span
+                    className={`size-1.5 shrink-0 rounded-full transition-opacity ${
+                      isActive ? 'bg-app-accent opacity-100' : 'bg-app-muted opacity-0 group-hover:opacity-40'
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="mt-auto px-[24px] pb-[26px]">
-          <div className="h-px w-[188px] bg-app-border" />
-          <p className="mt-[14px] truncate text-[12px] font-semibold leading-[18px] text-app-text">
+        <div className="mt-auto px-6 pb-6 pt-4">
+          <div className="h-px bg-app-border/70" />
+          <p className="mt-3.5 truncate text-[12px] font-semibold leading-[18px] text-app-text">
             @{user?.username}
           </p>
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-[8px] h-[34px] w-[188px] rounded-[8px] bg-app-card text-[12px] font-medium leading-[20px] text-app-muted hover:bg-app-elevated hover:text-app-text"
+            className="mt-2 h-[36px] w-full rounded-[8px] border border-app-border/60 bg-app-card text-[12px] font-medium text-app-muted transition-colors hover:bg-app-elevated hover:text-app-text"
           >
             Log out
           </button>
@@ -92,69 +103,75 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="relative h-[76px] shrink-0">
-          <p className="absolute left-[34px] top-[28px] font-mono text-[10px] leading-[20px] text-app-muted">
-            {trail}
-          </p>
+        <header className="sticky top-0 z-30 shrink-0 border-b border-app-border/60 bg-app-bg/95 backdrop-blur-sm">
+          <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-9">
+            <p className="truncate font-mono text-[10px] tracking-[0.08em] text-app-muted">
+              {trail}
+            </p>
 
-          <span className="absolute right-[84px] top-[18px]">
-            <NotificationBell />
-          </span>
+            <div className="flex items-center gap-3">
+              <NotificationBell />
 
-          <div ref={menuRef} className="absolute right-[34px] top-[18px]">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-label="Menu akun"
-              className="flex size-[38px] items-center justify-center rounded-full bg-app-elevated"
-            >
-              <span className="text-[15px] font-bold text-app-accent">{initial}</span>
-            </button>
-
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-[46px] w-[210px] rounded-[10px] border border-app-border bg-app-card p-[6px]"
-              >
-                <div className="px-[10px] py-[8px]">
-                  <p className="text-[13px] font-semibold leading-[18px] text-app-text">{user?.username}</p>
-                  <p className="text-[11px] leading-[16px] text-app-muted">{user?.email}</p>
-                </div>
-                <div className="h-px w-full bg-app-border" />
+              <div ref={menuRef} className="relative">
                 <button
                   type="button"
-                  role="menuitem"
-                  onClick={() => go(ROUTES.NOTIFICATIONS)}
-                  className={`mt-[4px] ${MENU_ITEM}`}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  aria-label="Menu akun"
+                  className="flex size-[38px] items-center justify-center rounded-full border border-app-border/60 bg-app-elevated transition-colors hover:border-app-accent/60 hover:bg-app-card focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent"
                 >
-                  Notifications
-                  {unread > 0 && (
-                    <span className="ml-auto rounded-full bg-[#ef4444] px-[6px] text-[10px] leading-[16px] text-white">
-                      {unread}
-                    </span>
-                  )}
+                  <span className="text-[14px] font-bold text-app-accent">{initial}</span>
                 </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => go(ROUTES.PROFILE(user?.username))}
-                  className={MENU_ITEM}
-                >
-                  My Profile
-                </button>
-                <div className="my-[4px] h-px w-full bg-app-border" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleLogout}
-                  className={MENU_ITEM}
-                >
-                  Log out
-                </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-[46px] z-40 w-[220px] rounded-[12px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40"
+                  >
+                    <div className="px-2.5 py-2">
+                      <p className="truncate text-[13px] font-semibold leading-[18px] text-app-text">
+                        {user?.username}
+                      </p>
+                      <p className="truncate text-[11px] leading-[16px] text-app-muted">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <div className="my-1 h-px w-full bg-app-border/80" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => go(ROUTES.NOTIFICATIONS)}
+                      className={MENU_ITEM}
+                    >
+                      Notifications
+                      {unread > 0 && (
+                        <span className="ml-auto rounded-full bg-[#ef4444] px-1.5 text-[10px] font-bold leading-[16px] text-white">
+                          {unread}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => go(ROUTES.PROFILE(user?.username))}
+                      className={MENU_ITEM}
+                    >
+                      My Profile
+                    </button>
+                    <div className="my-1 h-px w-full bg-app-border/80" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className={MENU_ITEM}
+                    >
+                      Log out
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </header>
         <main className="flex-1">

@@ -28,7 +28,8 @@ public record SongResponse(
         String audio,
         String audioName,
         String status,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt) {
 
     /**
      * Mengubah entity lagu menjadi respons.
@@ -55,6 +56,7 @@ public record SongResponse(
                 song.getAudioPath(),
                 song.getAudioName(),
                 song.getStatus().name(),
-                song.getCreatedAt());
+                song.getCreatedAt(),
+                song.getUpdatedAt());
     }
 }

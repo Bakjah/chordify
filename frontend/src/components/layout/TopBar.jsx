@@ -15,7 +15,6 @@ const SPACE_PATHS = [
   ROUTES.LIBRARY,
   ROUTES.FAVORITES,
   ROUTES.PLAYLISTS,
-  ROUTES.SETLISTS,
   ROUTES.CONTRIBUTIONS,
   ROUTES.ADD_SONG,
   ROUTES.NOTIFICATIONS,
@@ -23,7 +22,7 @@ const SPACE_PATHS = [
 ]
 
 const MENU_ITEM =
-  'flex w-full items-center gap-[8px] rounded-[8px] px-[10px] py-[9px] text-left text-[12px] font-semibold leading-[18px] text-app-text hover:bg-app-elevated'
+  'flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-[12px] font-semibold leading-[18px] text-app-text transition-colors hover:bg-app-elevated'
 
 export default function TopBar() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -78,98 +77,107 @@ export default function TopBar() {
   }
 
   return (
-    <header className="relative h-[76px] shrink-0">
-      <p className="absolute left-[34px] top-[28px] font-mono text-[10px] leading-[20px] text-app-muted">
-        {trail}
-      </p>
+    <header className="sticky top-0 z-30 shrink-0 border-b border-app-border/60 bg-app-bg/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-9">
+        <p className="hidden truncate font-mono text-[10px] tracking-[0.08em] text-app-muted md:block">
+          {trail}
+        </p>
+        <Link
+          to={ROUTES.HOME}
+          className="text-[18px] font-bold tracking-tight text-app-text lg:hidden"
+        >
+          CHORDIFY
+        </Link>
 
-      <SearchField
-        value={keyword}
-        onChange={setKeyword}
-        onSubmit={submitSearch}
-        placeholder={placeholder}
-        className="absolute right-[240px] top-[18px] h-[42px] w-[350px] rounded-full bg-app-card px-[20px]"
-        inputClassName="text-[13px]"
-      />
+        <div className="flex flex-1 items-center justify-end gap-3">
+          <SearchField
+            value={keyword}
+            onChange={setKeyword}
+            onSubmit={submitSearch}
+            placeholder={placeholder}
+            className="h-[40px] w-full max-w-[340px] rounded-full border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70"
+            inputClassName="text-[13px]"
+          />
 
-      {isAuthenticated && (
-        <span className="absolute right-[200px] top-[18px]">
-          <NotificationBell />
-        </span>
-      )}
+          {isAuthenticated && <NotificationBell />}
 
-      {isAuthenticated ? (
-        <div ref={menuRef} className="absolute right-[152px] top-[18px]">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-label="Menu akun"
-            className="flex size-[38px] items-center justify-center rounded-full bg-app-elevated"
-          >
-            <span className="text-[15px] font-bold text-app-accent">{initial}</span>
-          </button>
-
-          {menuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 top-[46px] w-[210px] rounded-[10px] border border-app-border bg-app-card p-[6px]"
-            >
-              <div className="px-[10px] py-[8px]">
-                <p className="text-[13px] font-semibold leading-[18px] text-app-text">{user.username}</p>
-                <p className="text-[11px] leading-[16px] text-app-muted">{user.email}</p>
-              </div>
-              <div className="h-px w-full bg-app-border" />
+          {isAuthenticated ? (
+            <div ref={menuRef} className="relative shrink-0">
               <button
                 type="button"
-                role="menuitem"
-                onClick={() => go(ROUTES.NOTIFICATIONS)}
-                className={`mt-[4px] ${MENU_ITEM}`}
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="Menu akun"
+                className="flex size-[38px] items-center justify-center rounded-full border border-app-border/60 bg-app-elevated transition-colors hover:border-app-accent/60 hover:bg-app-card focus:outline-none focus-visible:ring-2 focus-visible:ring-app-accent"
               >
-                Notifications
-                {unread > 0 && (
-                  <span className="ml-auto rounded-full bg-[#ef4444] px-[6px] text-[10px] leading-[16px] text-white">
-                    {unread}
-                  </span>
-                )}
+                <span className="text-[14px] font-bold text-app-accent">{initial}</span>
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => go(ROUTES.VERIFICATION)}
-                className={MENU_ITEM}
-              >
-                Verification Request
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => go(ROUTES.PROFILE(user.username))}
-                className={MENU_ITEM}
-              >
-                My Profile
-              </button>
-              <div className="my-[4px] h-px w-full bg-app-border" />
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleLogout}
-                className={MENU_ITEM}
-              >
-                Log out
-              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-[46px] z-40 w-[220px] rounded-[12px] border border-app-border bg-app-card p-1.5 shadow-xl shadow-black/40"
+                >
+                  <div className="px-2.5 py-2">
+                    <p className="truncate text-[13px] font-semibold leading-[18px] text-app-text">
+                      {user.username}
+                    </p>
+                    <p className="truncate text-[11px] leading-[16px] text-app-muted">{user.email}</p>
+                  </div>
+                  <div className="my-1 h-px w-full bg-app-border/80" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => go(ROUTES.NOTIFICATIONS)}
+                    className={MENU_ITEM}
+                  >
+                    Notifications
+                    {unread > 0 && (
+                      <span className="ml-auto rounded-full bg-[#ef4444] px-1.5 text-[10px] font-bold leading-[16px] text-white">
+                        {unread}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => go(ROUTES.VERIFICATION)}
+                    className={MENU_ITEM}
+                  >
+                    Verification Request
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => go(ROUTES.PROFILE(user.username))}
+                    className={MENU_ITEM}
+                  >
+                    My Profile
+                  </button>
+                  <div className="my-1 h-px w-full bg-app-border/80" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className={MENU_ITEM}
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
+          ) : (
+            <Link
+              to={ROUTES.LOGIN}
+              aria-label="Masuk"
+              className="flex size-[38px] shrink-0 items-center justify-center rounded-full border border-app-border/60 bg-app-elevated transition-colors hover:border-app-accent/60 hover:bg-app-card"
+            >
+              <span className="text-[14px] font-bold text-app-accent">{initial}</span>
+            </Link>
           )}
         </div>
-      ) : (
-        <Link
-          to={ROUTES.LOGIN}
-          className="absolute right-[152px] top-[18px] flex size-[38px] items-center justify-center rounded-full bg-app-elevated"
-        >
-          <span className="text-[15px] font-bold text-app-accent">{initial}</span>
-        </Link>
-      )}
+      </div>
     </header>
   )
 }

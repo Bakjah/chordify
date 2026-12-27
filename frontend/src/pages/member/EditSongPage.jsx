@@ -1,28 +1,57 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import PageShell from '../../components/layout/PageShell.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { getErrorMessage } from '../../services/api.js'
+import { genreService } from '../../services/genreService.js'
 import { songService } from '../../services/songService.js'
-import { formatLyrics, parseLyrics } from '../../utils/lyricsParser.js'
-
-const CHORD_CHIPS = ['B', 'F#', 'G#m', 'E']
+import { CHORD_KEYS } from '../../utils/chordTransposer.js'
+import { timeAgo } from '../../utils/formatTime.js'
+import { formatLyrics, parseLyrics, splitInlineChords } from '../../utils/lyricsParser.js'
 
 // Berkas audio playback yang boleh diunggah, sama dengan yang diterima backend.
 const AUDIO_ACCEPT = '.mp3,.mp4,.m4a,.mp4a,.aac,.wav,.ogg,.flac'
 const AUDIO_MAX_BYTES = 25 * 1024 * 1024
 
-const FIELD =
-  'absolute h-[48px] rounded-[8px] border border-white/5 bg-[#1f1f1f] pl-[14px] text-[14px] leading-[20px] text-app-text outline-none focus:border-app-accent'
+const KEY_OPTIONS = CHORD_KEYS.flatMap((note) => [`${note} Major`, `${note} Minor`])
+const DIFFICULTY_OPTIONS = ['Beginner', 'Easy', 'Intermediate', 'Advanced']
+const DEFAULT_GENRES = ['Pop', 'Pop Rock', 'Rock', 'Indie', 'Alternative', 'Acoustic']
+const CAPO_OPTIONS = Array.from({ length: 12 }, (_, index) => index)
 
-// Frame Figma "Desktop / 08 Edit Song" memakai sidebar & top bar sendiri.
-// Di sini shell aplikasi tetap dipakai (sidebar 236px + top bar), hanya isi
-// form yang mengikuti desain frame tersebut, digeser agar sinkron dengan sidebar.
+// Chip chord cepat di toolbar editor: klik untuk menyisipkan "[X]" di posisi kursor.
+const QUICK_CHORDS = ['C', 'G', 'D', 'Am', 'Em', 'F']
+
+const STATUS_LABEL = {
+  PUBLISHED: 'PUBLISHED',
+  PENDING: 'IN REVIEW',
+  REJECTED: 'REJECTED',
+  DRAFT: 'DRAFT',
+}
+
+const FIELD =
+  'mt-1.5 h-[44px] w-full rounded-[8px] border border-white/5 bg-[#1f1f1f] px-3.5 text-[13px] leading-[20px] text-app-text outline-none transition-colors focus:border-app-accent'
+
+const EMPTY_FORM = {
+  title: '',
+  artist: '',
+  genre: '',
+  key: '',
+  difficulty: 'Beginner',
+  capo: 0,
+  lyrics: '',
+}
+
+// Frame Figma "Desktop / 08 Edit Song". Shell aplikasi tetap dipakai (sidebar
+// + top bar), isi form mengikuti desain frame tersebut.
 export default function EditSongPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [chords, setChords] = useState(CHORD_CHIPS)
+  const lyricsRef = useRef(null)
+
   const [song, setSong] = useState(null)
-  const [form, setForm] = useState({ title: '', artist: '', key: '', capo: 0, lyrics: '' })
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [initialForm, setInitialForm] = useState(EMPTY_FORM)
+  const [genres, setGenres] = useState(DEFAULT_GENRES)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [audioFile, setAudioFile] = useState(null)
@@ -33,25 +62,92 @@ export default function EditSongPage() {
       .detail(id)
       .then((data) => {
         if (!aktif) return
-        setSong(data)
-        setForm({
+        const loaded = {
           title: data.title || '',
           artist: data.artist || '',
+          genre: data.genre || '',
           key: data.key || '',
+          difficulty: data.difficulty || 'Beginner',
           capo: data.capo || 0,
           lyrics: formatLyrics(data.lyrics),
-        })
+        }
+        setSong(data)
+        setForm(loaded)
+        setInitialForm(loaded)
       })
       .catch((err) => {
         if (aktif) setMessage(getErrorMessage(err, 'Lagu tidak ditemukan.'))
       })
+    genreService
+      .list()
+      .then((data) => {
+        if (!aktif || !Array.isArray(data)) return
+        const names = data.map((item) => item.name).filter(Boolean)
+        setGenres([...new Set([...names, ...DEFAULT_GENRES])].sort((a, b) => a.localeCompare(b)))
+      })
+      .catch(() => {})
     return () => {
       aktif = false
     }
   }, [id])
 
-  const update = (field) => (event) =>
-    setForm((prev) => ({ ...prev, [field]: event.target.value }))
+  const update = (field) => (event) => {
+    const value = field === 'capo' ? Number(event.target.value) : event.target.value
+    setForm((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const dirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(initialForm) || Boolean(audioFile),
+    [form, initialForm, audioFile]
+  )
+
+  // Progresi chord dibaca langsung dari editor lirik, urut kemunculan & unik.
+  const progression = useMemo(() => {
+    const seen = []
+    for (const row of parseLyrics(form.lyrics)) {
+      if (row.chord && row.chord.trim()) {
+        for (const token of row.chord.trim().split(/\s+/)) {
+          if (!seen.includes(token)) seen.push(token)
+        }
+      }
+      for (const segment of splitInlineChords(row.line)) {
+        if (segment.type === 'chord' && !seen.includes(segment.value)) seen.push(segment.value)
+      }
+    }
+    return seen
+  }, [form.lyrics])
+
+  // Opsi key tetap memuat key lama walau formatnya berbeda dari daftar standar.
+  const keyOptions = useMemo(
+    () => (form.key && !KEY_OPTIONS.includes(form.key) ? [form.key, ...KEY_OPTIONS] : KEY_OPTIONS),
+    [form.key]
+  )
+  const genreOptions = useMemo(
+    () => (form.genre && !genres.includes(form.genre) ? [form.genre, ...genres] : genres),
+    [form.genre, genres]
+  )
+
+  const insertChord = (chord) => {
+    const textarea = lyricsRef.current
+    const marker = `[${chord}]`
+    setForm((prev) => {
+      const start = textarea ? textarea.selectionStart : prev.lyrics.length
+      const end = textarea ? textarea.selectionEnd : prev.lyrics.length
+      const lyrics = prev.lyrics.slice(0, start) + marker + prev.lyrics.slice(end)
+      requestAnimationFrame(() => {
+        if (!textarea) return
+        textarea.focus()
+        textarea.selectionStart = textarea.selectionEnd = start + marker.length
+      })
+      return { ...prev, lyrics }
+    })
+  }
+
+  const resetChanges = () => {
+    setForm(initialForm)
+    setAudioFile(null)
+    setMessage('Perubahan dibatalkan.')
+  }
 
   const pickAudio = (event) => {
     const file = event.target.files?.[0]
@@ -79,23 +175,26 @@ export default function EditSongPage() {
   }
 
   const save = async () => {
+    if (!form.title.trim() || !form.artist.trim() || !form.genre) {
+      setMessage('Judul, artis, dan genre wajib diisi.')
+      return
+    }
     setSaving(true)
     setMessage('')
     try {
       await songService.update(id, {
         title: form.title,
         artist: form.artist,
-        genre: song?.genre || '',
+        genre: form.genre,
         key: form.key,
-        difficulty: song?.difficulty || '',
+        difficulty: form.difficulty,
         artwork: song?.artwork || '#315a52',
         capo: Number(form.capo) || 0,
         lyrics: parseLyrics(form.lyrics),
       })
       // Audio baru dipasang setelah data lagu tersimpan.
       if (audioFile) {
-        const stored = await songService.uploadMedia(id, audioFile)
-        setSong((prev) => ({ ...prev, audio: stored.url, audioName: stored.name }))
+        await songService.uploadMedia(id, audioFile)
       }
       navigate(ROUTES.CONTRIBUTIONS)
     } catch (err) {
@@ -104,264 +203,343 @@ export default function EditSongPage() {
     }
   }
 
+  const statusLabel = STATUS_LABEL[song?.status] || song?.status || 'DRAFT'
+  const lastUpdated = timeAgo(song?.updatedAt || song?.createdAt)
+
   return (
-    <div className="relative h-[1132px]">
-      <p className="absolute left-[38px] top-[36px] font-mono text-[10px] font-medium leading-[20px] text-app-muted">
-        CONTRIBUTOR WORKSPACE
-      </p>
-      <h1 className="absolute left-[38px] top-[60px] text-[32px] font-bold leading-[46px] text-app-text">
-        Edit song
-      </h1>
-      <p className="absolute left-[38px] top-[105px] text-[14px] leading-[20px] text-app-muted">
-        Update the song details, chords, and lyrics before submitting your changes.
-      </p>
+    <PageShell wide>
+      <div className="mt-6 pb-16">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-[10px] font-medium tracking-[0.08em] text-app-muted">
+              CONTRIBUTOR WORKSPACE
+            </p>
+            <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
+              Edit song
+            </h1>
+            <p className="mt-1 text-[14px] leading-[20px] text-app-muted">
+              Update the song details, chords, and lyrics before submitting your changes.
+            </p>
+          </div>
 
-      <div className="absolute right-[0px] top-[61px] h-[30px] w-[92px] rounded-[15px] bg-app-card">
-        <p className="mt-[5px] text-center text-[12px] font-medium leading-[20px] text-app-muted">
-          DRAFT
-        </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex h-[32px] items-center rounded-full border border-app-border/60 bg-app-card px-3.5 font-mono text-[11px] font-medium text-app-muted">
+              {statusLabel}
+            </span>
+            <Link
+              to={ROUTES.SONG_DETAIL(id)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-[40px] items-center justify-center rounded-[9px] border border-app-border/60 bg-app-card px-4 text-[13px] font-medium text-app-text transition-colors hover:bg-app-elevated"
+            >
+              Preview
+            </Link>
+            <button
+              type="button"
+              onClick={save}
+              disabled={saving || !song}
+              className="h-[40px] rounded-[9px] bg-app-accent px-5 text-[13px] font-bold text-app-bg transition-all hover:brightness-110 disabled:opacity-60"
+            >
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </div>
+
+        {message && (
+          <p className="mt-3 text-[12px] leading-[20px] text-app-accent">{message}</p>
+        )}
+
+        <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
+          <div className="flex flex-col gap-5">
+            {/* Song details */}
+            <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
+                Song details
+              </h2>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                Keep the song information accurate and easy to discover.
+              </p>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-title">
+                    Song title
+                  </label>
+                  <input id="edit-title" className={FIELD} value={form.title} onChange={update('title')} />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-artist">
+                    Artist / band
+                  </label>
+                  <input id="edit-artist" className={FIELD} value={form.artist} onChange={update('artist')} />
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-key">
+                    Original key
+                  </label>
+                  <div className="relative">
+                    <select id="edit-key" className={`${FIELD} appearance-none pr-8`} value={form.key} onChange={update('key')}>
+                      <option value="">Choose a key</option>
+                      {keyOptions.map((key) => (
+                        <option key={key} value={key}>{key}</option>
+                      ))}
+                    </select>
+                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-capo">
+                    Capo
+                  </label>
+                  <div className="relative">
+                    <select id="edit-capo" className={`${FIELD} appearance-none pr-8`} value={form.capo} onChange={update('capo')}>
+                      {CAPO_OPTIONS.map((value) => (
+                        <option key={value} value={value}>{value === 0 ? 'No capo' : `Capo ${value}`}</option>
+                      ))}
+                    </select>
+                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-genre">
+                    Genre
+                  </label>
+                  <div className="relative">
+                    <select id="edit-genre" className={`${FIELD} appearance-none pr-8`} value={form.genre} onChange={update('genre')}>
+                      <option value="">Choose a genre</option>
+                      {genreOptions.map((genre) => (
+                        <option key={genre} value={genre}>{genre}</option>
+                      ))}
+                    </select>
+                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-medium text-app-text" htmlFor="edit-difficulty">
+                    Difficulty
+                  </label>
+                  <div className="relative">
+                    <select id="edit-difficulty" className={`${FIELD} appearance-none pr-8`} value={form.difficulty} onChange={update('difficulty')}>
+                      {DIFFICULTY_OPTIONS.map((level) => (
+                        <option key={level} value={level}>{level}</option>
+                      ))}
+                    </select>
+                    <span className="pointer-events-none absolute right-3 top-[17px] text-[13px] text-app-muted">▾</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Chord progression */}
+            <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
+                Chord progression
+              </h2>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                Dibaca otomatis dari chord yang kamu tulis di editor lirik.
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {progression.length === 0 && (
+                  <p className="text-[12px] text-app-muted">Belum ada chord di lirik.</p>
+                )}
+                {progression.map((chord) => (
+                  <span
+                    key={chord}
+                    className="inline-flex h-[38px] min-w-[56px] items-center justify-center rounded-[8px] border border-white/5 bg-[#1b1b1b] px-3 font-mono text-[15px] font-medium text-app-text"
+                  >
+                    {chord}
+                  </span>
+                ))}
+              </div>
+
+              <p className="mt-3 text-[11px] leading-[18px] text-app-muted">
+                Tip: tulis chord di baris sendiri di atas lirik, atau di dalam kurung siku seperti [G].
+              </p>
+            </section>
+
+            {/* Lyrics editor */}
+            <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
+                Lyrics &amp; chords
+              </h2>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                Use chord markers above the lyric line they belong to.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[8px] border border-white/5 bg-[#1b1b1b] px-3.5 py-2">
+                <span className="font-mono text-[11px] text-app-muted">[♬]</span>
+                {QUICK_CHORDS.map((chord) => (
+                  <button
+                    key={chord}
+                    type="button"
+                    onClick={() => insertChord(chord)}
+                    title={`Sisipkan [${chord}]`}
+                    className="h-[26px] min-w-[34px] rounded-[6px] bg-[#262626] px-2 font-mono text-[12px] text-app-text transition-colors hover:bg-[#333333] hover:text-app-accent"
+                  >
+                    {chord}
+                  </button>
+                ))}
+                <span className="ml-auto hidden font-mono text-[9px] tracking-[0.06em] text-app-muted sm:inline">
+                  CHORD / LYRICS EDITOR
+                </span>
+              </div>
+
+              <div className="mt-3 rounded-[8px] border border-white/5 bg-[#1b1b1b] p-4 focus-within:border-app-accent/70">
+                <textarea
+                  ref={lyricsRef}
+                  id="edit-lyrics"
+                  className="h-[200px] w-full resize-y bg-transparent font-mono text-[13px] leading-[22px] text-app-text outline-none placeholder:text-app-muted"
+                  value={form.lyrics}
+                  onChange={update('lyrics')}
+                  placeholder={'[G]\nBaris lirik pertama'}
+                />
+              </div>
+            </section>
+
+            {/* Audio playback */}
+            <section className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <h2 className="text-[16px] font-semibold leading-[23px] text-app-text">
+                Audio playback
+              </h2>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                Upload mp3 atau mp4a supaya lagu bisa diputar sambil membaca chord.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <input
+                  id="edit-audio"
+                  type="file"
+                  accept={AUDIO_ACCEPT}
+                  onChange={pickAudio}
+                  className="max-w-full text-[12px] text-app-muted file:mr-3 file:cursor-pointer file:rounded-[8px] file:border-0 file:bg-[#1f1f1f] file:px-3.5 file:py-2 file:text-[12px] file:font-medium file:text-app-text file:transition-colors hover:file:bg-[#2c2c2c]"
+                />
+                {song?.audio && (
+                  <button
+                    type="button"
+                    onClick={removeAudio}
+                    className="h-[36px] rounded-[8px] bg-[#1f1f1f] px-4 text-[12px] font-medium text-app-text transition-colors hover:text-[#ef4444]"
+                  >
+                    Remove audio
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-3 text-[11px] leading-[18px] text-app-muted">
+                {audioFile
+                  ? `Diganti dengan: ${audioFile.name}`
+                  : song?.audio
+                    ? `Audio sekarang: ${song.audioName || song.audio}`
+                    : 'Belum ada audio. Maksimal 25 MB.'}
+              </p>
+            </section>
+
+            <p className="text-[11px] leading-[20px] text-app-muted">
+              Perubahan baru tersimpan ke server setelah kamu klik Save changes.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            {/* Submission details */}
+            <aside className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
+                SUBMISSION DETAILS
+              </p>
+              <p className="mt-2 truncate text-[18px] font-semibold leading-[26px] text-app-text">
+                {song ? song.title : '—'}
+              </p>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                {lastUpdated ? `Terakhir diubah ${lastUpdated}` : 'Memuat…'}
+              </p>
+
+              <div className="my-4 h-px w-full bg-app-border/80" />
+
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
+                REVIEW STATUS
+              </p>
+              <div
+                className={`mt-2.5 inline-flex h-[30px] items-center gap-2 rounded-full px-3.5 ${
+                  dirty ? 'bg-[#4a3a12]' : 'bg-[#124726]'
+                }`}
+              >
+                <span
+                  className={`size-2 rounded-full ${dirty ? 'bg-[#f5b942]' : 'bg-app-accent'}`}
+                />
+                <span className={`text-[12px] font-medium ${dirty ? 'text-[#f5b942]' : 'text-app-accent'}`}>
+                  {dirty ? 'Changes not submitted' : 'All changes saved'}
+                </span>
+              </div>
+              <p className="mt-3 text-[12px] leading-[18px] text-app-muted">
+                {dirty ? 'Klik Save changes untuk menyimpan perubahan.' : 'Belum ada perubahan baru.'}
+              </p>
+              <div className="mt-4 flex flex-col items-start gap-2">
+                {dirty && (
+                  <button
+                    type="button"
+                    onClick={resetChanges}
+                    className="text-[12px] text-app-muted underline transition-colors hover:text-app-text"
+                  >
+                    Batalkan perubahan
+                  </button>
+                )}
+                <Link
+                  to={ROUTES.CONTRIBUTIONS}
+                  className="text-[12px] font-medium text-app-accent transition-opacity hover:opacity-80"
+                >
+                  View my contributions →
+                </Link>
+              </div>
+            </aside>
+
+            {/* Live preview */}
+            <aside className="rounded-[14px] border border-app-border/50 bg-app-card p-6">
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
+                LIVE PREVIEW
+              </p>
+
+              <div
+                className="mt-3.5 flex h-[140px] w-full items-center justify-center rounded-[10px]"
+                style={{ backgroundColor: song?.artwork || '#124726' }}
+              >
+                <span className="font-mono text-[42px] font-bold leading-none text-white/80">♫</span>
+              </div>
+
+              <p className="mt-4 truncate text-[20px] font-semibold leading-[28px] text-app-text">
+                {form.title || '—'}
+              </p>
+              <p className="mt-0.5 text-[12px] leading-[20px] text-app-muted">
+                {form.artist || '—'}
+                {form.genre && ` · ${form.genre}`}
+                {form.difficulty && ` · ${form.difficulty}`}
+              </p>
+
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                <span className="inline-flex h-[28px] items-center rounded-full bg-[#1b1b1b] px-3 font-mono text-[11px] text-app-muted">
+                  KEY&nbsp; {(form.key || '—').toUpperCase()}
+                </span>
+                <span className="inline-flex h-[28px] items-center rounded-full bg-[#1b1b1b] px-3 font-mono text-[11px] text-app-muted">
+                  CAPO&nbsp; {form.capo}
+                </span>
+              </div>
+
+              <div className="my-4 h-px w-full bg-app-border/80" />
+
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
+                CHORD PROGRESSION
+              </p>
+              <p className="mt-2 text-[14px] leading-[22px] text-app-text">
+                {progression.length ? progression.join('  ·  ') : '—'}
+              </p>
+            </aside>
+          </div>
+        </div>
       </div>
-      <button
-        type="button"
-        className="absolute right-[100px] top-[55px] h-[42px] w-[92px] rounded-[9px] bg-app-card text-[13px] font-medium leading-[20px] text-app-text"
-      >
-        Preview
-      </button>
-      <button
-        type="button"
-        onClick={save}
-        disabled={saving}
-        className="absolute right-[0px] top-[55px] h-[42px] w-[92px] rounded-[9px] bg-app-accent text-[13px] font-medium leading-[20px] text-app-bg disabled:opacity-60"
-      >
-        {saving ? 'Saving…' : 'Save changes'}
-      </button>
-
-      {message && (
-        <p className="absolute right-[0px] top-[100px] text-[11px] leading-[20px] text-app-muted">
-          {message}
-        </p>
-      )}
-
-      {/* Song details */}
-      <section className="absolute left-[38px] top-[148px] h-[286px] w-[724px] rounded-[14px] bg-app-card">
-        <h2 className="absolute left-[24px] top-[24px] text-[16px] font-semibold leading-[23px] text-app-text">
-          Song details
-        </h2>
-        <p className="absolute left-[24px] top-[49px] text-[12px] leading-[20px] text-app-muted">
-          Keep the song information accurate and easy to discover.
-        </p>
-
-        <label className="absolute left-[24px] top-[80px] text-[12px] leading-[20px] text-app-text" htmlFor="edit-title">
-          Song title
-        </label>
-        <input id="edit-title" className={`${FIELD} left-[24px] top-[104px] w-[330px]`} value={form.title} onChange={update('title')} />
-
-        <label className="absolute left-[378px] top-[80px] text-[12px] leading-[20px] text-app-text" htmlFor="edit-artist">
-          Artist / band
-        </label>
-        <input id="edit-artist" className={`${FIELD} left-[378px] top-[104px] w-[322px]`} value={form.artist} onChange={update('artist')} />
-
-        <label className="absolute left-[24px] top-[182px] text-[12px] leading-[20px] text-app-text" htmlFor="edit-key">
-          Original key
-        </label>
-        <select id="edit-key" className={`${FIELD} left-[24px] top-[206px] w-[190px] appearance-none`} value={form.key} onChange={update('key')}>
-          <option value="">Choose a key</option>
-          {(song ? [song.key] : []).filter(Boolean).map((key) => (
-            <option key={key} value={key}>{key}</option>
-          ))}
-        </select>
-        <span className="absolute left-[184px] top-[218px] text-[17px] text-app-muted">⌄</span>
-
-        <label className="absolute left-[234px] top-[182px] text-[12px] leading-[20px] text-app-text" htmlFor="edit-capo">
-          Capo
-        </label>
-        <input id="edit-capo" className={`${FIELD} left-[234px] top-[206px] w-[130px]`} value={form.capo} onChange={update('capo')} />
-
-        <label className="absolute left-[384px] top-[182px] text-[12px] leading-[20px] text-app-text" htmlFor="edit-tuning">
-          Tuning
-        </label>
-        <select id="edit-tuning" className={`${FIELD} left-[384px] top-[206px] w-[316px] appearance-none`} defaultValue="Standard (E A D G B E)">
-          <option>Standard (E A D G B E)</option>
-          <option>Drop D</option>
-          <option>Half step down</option>
-        </select>
-        <span className="absolute left-[670px] top-[218px] text-[17px] text-app-muted">⌄</span>
-      </section>
-
-      {/* Submission details */}
-      <aside className="absolute left-[782px] top-[148px] h-[286px] w-[370px] rounded-[14px] bg-app-card">
-        <p className="absolute left-[24px] top-[24px] font-mono text-[11px] leading-[20px] text-app-muted">
-          SUBMISSION DETAILS
-        </p>
-        <p className="absolute left-[24px] top-[49px] text-[18px] font-semibold leading-[26px] text-app-text">
-          Version 1.2
-        </p>
-        <p className="absolute left-[24px] top-[76px] text-[12px] leading-[20px] text-app-muted">
-          Edited just now · by you
-        </p>
-
-        <div className="absolute left-[24px] top-[118px] h-px w-[322px] bg-app-border" />
-
-        <p className="absolute left-[24px] top-[138px] font-mono text-[10px] leading-[20px] text-app-muted">
-          REVIEW STATUS
-        </p>
-        <div className="absolute left-[24px] top-[165px] h-[30px] w-[210px] rounded-[15px] bg-[#124726]">
-          <span className="absolute left-[12px] top-[11px] size-[8px] rounded-full bg-app-accent" />
-          <p className="ml-[28px] text-[12px] leading-[20px] text-app-accent">Changes not submitted</p>
-        </div>
-        <p className="absolute left-[24px] top-[214px] text-[12px] leading-[20px] text-app-muted">
-          Your edits stay in draft until you submit them.
-        </p>
-        <p className="absolute left-[24px] top-[252px] text-[12px] leading-[20px] text-app-accent">
-          View contribution history →
-        </p>
-      </aside>
-
-      {/* Chord progression */}
-      <section className="absolute left-[38px] top-[454px] h-[152px] w-[724px] rounded-[14px] bg-app-card">
-        <h2 className="absolute left-[24px] top-[24px] text-[16px] font-semibold leading-[23px] text-app-text">
-          Chord progression
-        </h2>
-        <p className="absolute left-[24px] top-[49px] text-[12px] leading-[20px] text-app-muted">
-          Add the chord sequence used throughout the song.
-        </p>
-
-        <div className="absolute left-[24px] top-[82px] flex gap-[16px]">
-          {chords.map((chord) => (
-            <button
-              key={chord}
-              type="button"
-              onClick={() => setChords((prev) => prev.filter((item) => item !== chord))}
-              className="h-[42px] w-[78px] rounded-[8px] bg-[#1b1b1b] text-[17px] leading-[42px] text-app-text"
-            >
-              {chord}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setChords((prev) => [...prev, 'Am'])}
-            className="h-[42px] w-[106px] rounded-[8px] bg-[#124726] text-[12px] leading-[42px] text-app-accent"
-          >
-            + Add chord
-          </button>
-        </div>
-
-        <p className="absolute left-[24px] top-[130px] text-[11px] leading-[20px] text-app-muted">
-          Tip: use the chord names exactly as they appear above the lyrics.
-        </p>
-      </section>
-
-      {/* Lyrics editor */}
-      <section className="absolute left-[38px] top-[626px] h-[286px] w-[724px] rounded-[14px] bg-app-card">
-        <h2 className="absolute left-[24px] top-[22px] text-[16px] font-semibold leading-[23px] text-app-text">
-          Lyrics &amp; chords
-        </h2>
-        <p className="absolute left-[24px] top-[47px] text-[12px] leading-[20px] text-app-muted">
-          Use chord markers above the lyric line they belong to.
-        </p>
-
-        <div className="absolute left-[24px] top-[72px] flex h-[40px] w-[676px] items-center gap-[12px] rounded-[7px] bg-[#1b1b1b] px-[16px]">
-          <button type="button" className="text-[15px] font-bold leading-[20px] text-app-text">B</button>
-          <button type="button" className="text-[15px] font-bold italic leading-[20px] text-app-text">I</button>
-          <button type="button" className="font-mono text-[13px] leading-[20px] text-app-text">[♬]</button>
-          <span className="text-[14px] leading-[20px] text-app-muted">|</span>
-          <button type="button" className="text-[17px] leading-[20px] text-app-muted">↶</button>
-          <button type="button" className="text-[17px] leading-[20px] text-app-muted">↷</button>
-          <span className="ml-auto font-mono text-[9px] leading-[20px] text-app-muted">
-            CHORD / LYRICS EDITOR
-          </span>
-        </div>
-
-        <div className="absolute left-[24px] top-[124px] h-[132px] w-[676px] rounded-[8px] bg-[#1b1b1b] px-[30px] py-[18px]">
-          <textarea
-            id="edit-lyrics"
-            className="h-full w-full resize-none bg-transparent text-[14px] leading-[24px] text-app-text outline-none placeholder:text-app-muted"
-            value={form.lyrics}
-            onChange={update('lyrics')}
-            placeholder={'[G]\nBaris lirik pertama'}
-          />
-        </div>
-      </section>
-
-      {/* Live preview */}
-      <aside className="absolute left-[782px] top-[454px] h-[458px] w-[370px] rounded-[14px] bg-app-card">
-        <p className="absolute left-[24px] top-[24px] font-mono text-[11px] leading-[20px] text-app-muted">
-          LIVE PREVIEW
-        </p>
-
-        <div className="absolute left-[24px] top-[54px] h-[146px] w-[322px] rounded-[10px] bg-[#124726]">
-          <div className="absolute left-[20px] top-[16px] size-[56px] rounded-[8px] bg-[#1c633d]" />
-          <div className="absolute left-[104px] top-[16px] size-[56px] rounded-[8px] bg-[#29874f]" />
-          <div className="absolute left-[188px] top-[16px] h-[74px] w-[114px] rounded-[8px] bg-[#144f30]" />
-        </div>
-
-        <p className="absolute left-[24px] top-[220px] text-[20px] font-semibold leading-[29px] text-app-text">
-          {form.title || '—'}
-        </p>
-        <p className="absolute left-[24px] top-[249px] text-[12px] leading-[20px] text-app-muted">
-          {form.artist || '—'}
-        </p>
-
-        <div className="absolute left-[24px] top-[285px] h-[30px] w-[112px] rounded-[15px] bg-[#1b1b1b]">
-          <p className="ml-[12px] font-mono text-[12px] leading-[20px] text-app-muted">
-            KEY&nbsp; {(form.key || '—').toUpperCase()}
-          </p>
-        </div>
-        <div className="absolute left-[148px] top-[285px] h-[30px] w-[88px] rounded-[15px] bg-[#1b1b1b]">
-          <p className="ml-[12px] font-mono text-[12px] leading-[20px] text-app-muted">CAPO&nbsp; {form.capo}</p>
-        </div>
-
-        <div className="absolute left-[24px] top-[332px] h-px w-[322px] bg-app-border" />
-
-        <p className="absolute left-[24px] top-[350px] font-mono text-[9px] leading-[20px] text-app-muted">
-          CHORD PROGRESSION
-        </p>
-        <p className="absolute left-[24px] top-[377px] text-[15px] leading-[22px] text-app-text">
-          {chords.join('  ·  ')}
-        </p>
-      </aside>
-
-      {/* Audio playback */}
-      <section className="absolute left-[38px] top-[932px] h-[150px] w-[724px] rounded-[14px] bg-app-card">
-        <h2 className="absolute left-[24px] top-[22px] text-[16px] font-semibold leading-[23px] text-app-text">
-          Audio playback
-        </h2>
-        <p className="absolute left-[24px] top-[47px] text-[12px] leading-[20px] text-app-muted">
-          Upload mp3 atau mp4a supaya lagu bisa diputar sambil menunggu chord.
-        </p>
-
-        <div className="absolute left-[24px] top-[80px] flex items-center gap-[14px]">
-          <input
-            id="edit-audio"
-            type="file"
-            accept={AUDIO_ACCEPT}
-            onChange={pickAudio}
-            className="text-[11px] text-app-muted file:mr-[12px] file:rounded-[8px] file:bg-[#1f1f1f] file:px-[14px] file:py-[10px] file:text-[11px] file:text-app-text"
-          />
-          {song?.audio && (
-            <button
-              type="button"
-              onClick={removeAudio}
-              className="h-[36px] rounded-[8px] bg-[#1f1f1f] px-[16px] text-[12px] font-medium leading-[20px] text-app-text hover:text-[#ef4444]"
-            >
-              Remove audio
-            </button>
-          )}
-        </div>
-
-        <p className="absolute left-[24px] top-[122px] text-[11px] leading-[20px] text-app-muted">
-          {audioFile
-            ? `Diganti dengan: ${audioFile.name}`
-            : song?.audio
-              ? `Audio sekarang: ${song.audioName || song.audio}`
-              : 'Belum ada audio. Maksimal 25 MB.'}
-        </p>
-      </section>
-
-      <p className="absolute left-[38px] top-[1100px] text-[11px] leading-[20px] text-app-muted">
-        All changes are saved locally as a draft until submitted.
-      </p>
-      <p className="sr-only">Editing song {id}</p>
-    </div>
+    </PageShell>
   )
 }

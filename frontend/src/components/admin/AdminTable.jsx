@@ -1,21 +1,17 @@
 import { useState } from 'react'
 
-// Posisi kolom tetap untuk semua tabel admin (offset relatif container tabel).
-const COLUMN_OFFSETS = [20, 290, 450, 590, 760, 940]
-const VALUE_OFFSETS = [30, 300, 460, 600, 770, 950]
-
 const STATUS_TONES = {
-  PUBLISHED: 'text-app-accent',
-  ACTIVE: 'text-app-accent',
-  VERIFIED: 'text-app-accent',
-  APPROVED: 'text-app-accent',
-  RESOLVED: 'text-app-accent',
-  OPEN: 'text-[#fbbf24]',
-  PENDING: 'text-[#fbbf24]',
-  REVIEWED: 'text-app-muted',
-  NONE: 'text-app-muted',
-  DISMISSED: 'text-app-muted',
-  REJECTED: 'text-[#ef4444]',
+  PUBLISHED: 'bg-app-accent/15 text-app-accent',
+  ACTIVE: 'bg-app-accent/15 text-app-accent',
+  VERIFIED: 'bg-app-accent/15 text-app-accent',
+  APPROVED: 'bg-app-accent/15 text-app-accent',
+  RESOLVED: 'bg-app-accent/15 text-app-accent',
+  OPEN: 'bg-[#fbbf24]/15 text-[#fbbf24]',
+  PENDING: 'bg-[#fbbf24]/15 text-[#fbbf24]',
+  REVIEWED: 'bg-app-elevated text-app-muted',
+  NONE: 'bg-app-elevated text-app-muted',
+  DISMISSED: 'bg-app-elevated text-app-muted',
+  REJECTED: 'bg-[#ef4444]/15 text-[#ef4444]',
 }
 
 export default function AdminTable({ columns, rows, searchPlaceholder, renderActions }) {
@@ -27,93 +23,93 @@ export default function AdminTable({ columns, rows, searchPlaceholder, renderAct
     )
   )
 
-  // Aksi di kolom paling kanan. Kalau tabel sudah memakai enam kolom,
-  // slot terakhir dipakai STATUS, jadi aksi digeser ke kanan supaya tidak tumpang tindih.
-  // Kalau kolomnya lebih sedikit, aksi diletakkan sesudah kolom terakhir.
-  const actionOffset = columns.length > 5 ? 1015 : VALUE_OFFSETS[columns.length - 1] + 190
-
   return (
-    <div className="mt-[15px]">
-      <div className="flex gap-[20px]">
-        <div className="flex h-[44px] w-[500px] items-center rounded-[8px] bg-app-card px-[18px]">
-          <span className="text-[12px] text-app-muted">⌕</span>
+    <div className="mt-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex h-[42px] w-full max-w-[460px] items-center rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70">
+          <span className="text-[13px] text-app-muted">⌕</span>
           <input
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             placeholder={searchPlaceholder}
-            className="ml-[10px] w-full bg-transparent text-[12px] text-app-text outline-none placeholder:text-app-muted"
+            className="ml-2.5 w-full bg-transparent text-[13px] text-app-text outline-none placeholder:text-app-muted"
           />
         </div>
-        <button
-          type="button"
-          className="h-[44px] w-[160px] rounded-[8px] bg-app-card text-[12px] font-medium leading-[20px] text-app-text"
-        >
-          Filters&nbsp; ▾
-        </button>
       </div>
 
-      <div className="relative mt-[26px] w-[1110px] rounded-[12px] bg-app-card pb-[90px]">
-        {columns.map((column, index) => (
-          <p
-            key={column.key}
-            className="absolute top-[22px] font-mono text-[9px] leading-[20px] text-app-muted"
-            style={{ left: `${COLUMN_OFFSETS[index]}px` }}
-          >
-            {column.label}
-          </p>
-        ))}
-
-        <div className="mt-[16px] flex flex-col gap-[8px] px-[15px]">
-          {visible.map((row, rowIndex) => (
-            <div
-              key={rowIndex}
-              className={`relative h-[68px] w-[1080px] rounded-[7px] ${
-                rowIndex % 2 === 0 ? 'bg-app-elevated' : 'bg-app-card'
-              }`}
-            >
-              {columns.map((column, index) => {
-                const value = row[column.key]
-                const tone = STATUS_TONES[value] || 'text-app-text'
-                return (
-                  <p
+      <div className="mt-5 overflow-hidden rounded-[12px] border border-app-border/60 bg-app-card">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-app-border/70">
+                {columns.map((column) => (
+                  <th
                     key={column.key}
-                    className={`absolute top-[25px] text-[11px] leading-[20px] ${tone}`}
-                    style={{ left: `${VALUE_OFFSETS[index] - 15}px` }}
+                    className="px-4 py-3.5 font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted"
                   >
-                    {value}
-                  </p>
-                )
-              })}
-
-              {renderActions && (
-                <div
-                  className="absolute top-[24px] flex gap-[8px]"
-                  style={{ left: `${actionOffset - 15}px` }}
+                    {column.label}
+                  </th>
+                ))}
+                {renderActions && (
+                  <th className="px-4 py-3.5 text-right font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
+                    ACTIONS
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-app-border/40">
+              {visible.map((row, rowIndex) => (
+                <tr
+                  key={row.id ?? rowIndex}
+                  className="transition-colors odd:bg-app-elevated/45 hover:bg-app-elevated"
                 >
-                  {renderActions(row)}
-                </div>
+                  {columns.map((column) => {
+                    const value = row[column.key]
+                    const badgeTone = STATUS_TONES[value]
+                    return (
+                      <td
+                        key={column.key}
+                        className="max-w-[260px] truncate px-4 py-3.5 text-[12px] leading-[18px] text-app-text"
+                      >
+                        {badgeTone ? (
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide ${badgeTone}`}
+                          >
+                            {value}
+                          </span>
+                        ) : (
+                          value
+                        )}
+                      </td>
+                    )
+                  })}
+                  {renderActions && (
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                      <div className="inline-flex items-center justify-end gap-2">
+                        {renderActions(row)}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+              {visible.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={columns.length + (renderActions ? 1 : 0)}
+                    className="px-4 py-12 text-center text-[13px] text-app-muted"
+                  >
+                    Tidak ada data yang cocok.
+                  </td>
+                </tr>
               )}
-            </div>
-          ))}
-
-          {visible.length === 0 && (
-            <p className="py-[40px] text-center text-[12px] leading-[20px] text-app-muted">
-              Tidak ada data yang cocok.
-            </p>
-          )}
+            </tbody>
+          </table>
         </div>
 
-        <div className="absolute bottom-[20px] left-[20px] flex w-[1070px] items-center justify-between">
-          <p className="font-mono text-[10px] leading-[20px] text-app-muted">
-            Showing 1–{visible.length} of {visible.length}
+        <div className="flex items-center justify-between border-t border-app-border/60 px-4 py-3">
+          <p className="font-mono text-[10px] text-app-muted">
+            Showing {visible.length === 0 ? 0 : 1}–{visible.length} of {visible.length}
           </p>
-          <div className="flex items-center gap-[20px] font-mono text-[10px] leading-[20px] text-app-muted">
-            <span>‹</span>
-            <span className="text-app-accent">1</span>
-            <span>2</span>
-            <span>3</span>
-            <span>›</span>
-          </div>
         </div>
       </div>
     </div>

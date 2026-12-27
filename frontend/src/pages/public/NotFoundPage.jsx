@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       </p>
       <Link
         to={ROUTES.SONGS}
-        className="mt-2 flex h-[42px] w-[170px] items-center justify-center rounded-[9px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg"
+        className="mt-2 flex h-[42px] w-[180px] items-center justify-center rounded-[9px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg transition-all hover:brightness-110"
       >
         Browse Song Library
       </Link>

@@ -58,7 +58,69 @@ public class ChordService {
                     new ChordFinger(4, 3), new ChordFinger(5, 3))),
             new Shape("Dsus4", "D Sus Four", 1, List.of(
                     new ChordFinger(2, 3), new ChordFinger(3, 2),
-                    new ChordFinger(4, 3), new ChordFinger(5, 3))));
+                    new ChordFinger(4, 3), new ChordFinger(5, 3))),
+            // ---- Major tambahan ----
+            new Shape("E", "E Major", 1, List.of(
+                    new ChordFinger(1, 2), new ChordFinger(2, 2), new ChordFinger(3, 1))),
+            new Shape("A", "A Major", 1, List.of(
+                    new ChordFinger(2, 2), new ChordFinger(3, 2), new ChordFinger(4, 2))),
+            new Shape("B", "B Major", 2, List.of(
+                    new ChordFinger(1, 1), new ChordFinger(2, 3), new ChordFinger(3, 3),
+                    new ChordFinger(4, 3), new ChordFinger(5, 1))),
+            // ---- Minor tambahan ----
+            new Shape("Bm", "B Minor", 2, List.of(
+                    new ChordFinger(1, 1), new ChordFinger(2, 3), new ChordFinger(3, 3),
+                    new ChordFinger(4, 2), new ChordFinger(5, 1))),
+            new Shape("C#m", "C Sharp Minor", 4, List.of(
+                    new ChordFinger(1, 1), new ChordFinger(2, 3), new ChordFinger(3, 3),
+                    new ChordFinger(4, 2), new ChordFinger(5, 1))),
+            new Shape("G#m", "G Sharp Minor", 4, List.of(
+                    new ChordFinger(0, 1), new ChordFinger(1, 3), new ChordFinger(2, 3),
+                    new ChordFinger(3, 1), new ChordFinger(4, 1), new ChordFinger(5, 1))),
+            // ---- Seventh ----
+            new Shape("C7", "C Seven", 1, List.of(
+                    new ChordFinger(1, 3), new ChordFinger(2, 2),
+                    new ChordFinger(3, 3), new ChordFinger(4, 1))),
+            new Shape("G7", "G Seven", 1, List.of(
+                    new ChordFinger(0, 3), new ChordFinger(1, 2), new ChordFinger(5, 1))),
+            new Shape("D7", "D Seven", 1, List.of(
+                    new ChordFinger(3, 2), new ChordFinger(4, 1), new ChordFinger(5, 2))),
+            new Shape("A7", "A Seven", 1, List.of(
+                    new ChordFinger(2, 2), new ChordFinger(4, 2))),
+            new Shape("E7", "E Seven", 1, List.of(
+                    new ChordFinger(1, 2), new ChordFinger(3, 1))),
+            new Shape("Am7", "A Minor Seven", 1, List.of(
+                    new ChordFinger(2, 2), new ChordFinger(4, 1))),
+            new Shape("Em7", "E Minor Seven", 1, List.of(
+                    new ChordFinger(1, 2))),
+            new Shape("Dm7", "D Minor Seven", 1, List.of(
+                    new ChordFinger(3, 2), new ChordFinger(4, 1), new ChordFinger(5, 1))),
+            new Shape("Cmaj7", "C Major Seven", 1, List.of(
+                    new ChordFinger(1, 3), new ChordFinger(2, 2))),
+            new Shape("Fmaj7", "F Major Seven", 1, List.of(
+                    new ChordFinger(2, 3), new ChordFinger(3, 2), new ChordFinger(4, 1))),
+            // ---- Suspended ----
+            new Shape("Asus2", "A Sus Two", 1, List.of(
+                    new ChordFinger(2, 2), new ChordFinger(3, 2))),
+            new Shape("Asus4", "A Sus Four", 1, List.of(
+                    new ChordFinger(2, 2), new ChordFinger(3, 2), new ChordFinger(4, 3))),
+            new Shape("Dsus2", "D Sus Two", 1, List.of(
+                    new ChordFinger(3, 2), new ChordFinger(4, 3))),
+            new Shape("Esus4", "E Sus Four", 1, List.of(
+                    new ChordFinger(1, 2), new ChordFinger(2, 2), new ChordFinger(3, 2))),
+            // ---- Add9 ----
+            new Shape("Gadd9", "G Add Nine", 1, List.of(
+                    new ChordFinger(0, 3), new ChordFinger(1, 2),
+                    new ChordFinger(3, 2), new ChordFinger(5, 3))),
+            new Shape("Dadd9", "D Add Nine", 1, List.of(
+                    new ChordFinger(3, 2), new ChordFinger(4, 3))),
+            // ---- Diminished & augmented ----
+            new Shape("Bdim", "B Diminished", 2, List.of(
+                    new ChordFinger(1, 1), new ChordFinger(2, 2),
+                    new ChordFinger(3, 3), new ChordFinger(4, 2))),
+            new Shape("Caug", "C Augmented", 1, List.of(
+                    new ChordFinger(1, 3), new ChordFinger(2, 2),
+                    new ChordFinger(3, 1), new ChordFinger(4, 1))));
 
     private final ChordProcessor chordProcessor;
 

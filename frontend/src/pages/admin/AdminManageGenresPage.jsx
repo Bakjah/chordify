@@ -10,7 +10,7 @@ const COLUMNS = [
 ]
 
 const FIELD_CLASS =
-  'h-[42px] w-full rounded-[8px] bg-app-elevated px-[14px] text-[11px] leading-[20px] text-app-text outline-none placeholder:text-app-muted'
+  'mt-1.5 h-[42px] w-full rounded-[8px] border border-transparent bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70'
 
 export default function AdminManageGenresPage() {
   const [genres, setGenres] = useState([])
@@ -83,73 +83,73 @@ export default function AdminManageGenresPage() {
 
   return (
     <PageShell>
-      <div className="pb-16">
-        <h1 className="mt-[28px] text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Manage Genres
         </h1>
 
         <form
           onSubmit={submit}
-          className="mt-[20px] w-[1110px] rounded-[12px] bg-app-card p-[24px]"
+          className="mt-5 rounded-[12px] border border-app-border/50 bg-app-card p-6"
         >
-          <p className="font-mono text-[10px] font-bold leading-[20px] text-app-accent">
+          <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-accent">
             {editingId === null ? 'ADD GENRE' : 'EDIT GENRE'}
           </p>
-          <div className="mt-[16px] flex gap-[20px]">
-            <div className="w-[280px]">
-              <label className="text-[11px] leading-[20px] text-app-muted" htmlFor="genre-name">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="w-full max-w-[320px]">
+              <label className="block text-[12px] text-app-muted" htmlFor="genre-name">
                 Genre name
               </label>
               <input
                 id="genre-name"
-                className={`${FIELD_CLASS} mt-[6px]`}
+                className={FIELD_CLASS}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. Pop Rock"
                 required
               />
             </div>
-          </div>
 
-          <div className="mt-[20px] flex items-center gap-[12px]">
-            <button
-              type="submit"
-              disabled={saving}
-              className="h-[40px] w-[150px] rounded-[8px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg disabled:opacity-60"
-            >
-              {saving ? 'Saving…' : editingId === null ? 'Add Genre' : 'Save Changes'}
-            </button>
-            {editingId !== null && (
+            <div className="flex items-center gap-2.5">
               <button
-                type="button"
-                onClick={resetForm}
-                className="h-[40px] w-[110px] rounded-[8px] bg-app-elevated text-[12px] font-medium leading-[20px] text-app-text"
+                type="submit"
+                disabled={saving}
+                className="h-[42px] rounded-[8px] bg-app-accent px-6 text-[12px] font-bold text-app-bg transition-all hover:brightness-110 disabled:opacity-60"
               >
-                Cancel
+                {saving ? 'Saving…' : editingId === null ? 'Add Genre' : 'Save Changes'}
               </button>
-            )}
+              {editingId !== null && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="h-[42px] rounded-[8px] bg-app-elevated px-5 text-[12px] font-medium text-app-text transition-colors hover:bg-[#333333]"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </div>
         </form>
 
-        {error && <p className="mt-[12px] text-[12px] leading-[20px] text-[#ef4444]">{error}</p>}
+        {error && <p className="mt-3 text-[12px] text-[#ef4444]">{error}</p>}
 
         <AdminTable
           columns={COLUMNS}
           rows={rows}
-          searchPlaceholder="⌕  Search manage genres..."
+          searchPlaceholder="Search manage genres..."
           renderActions={(row) => (
             <>
               <button
                 type="button"
                 onClick={() => startEdit(genres.find((genre) => genre.id === row.id))}
-                className="font-mono text-[9px] text-app-accent"
+                className="rounded-[6px] bg-app-accent/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-app-accent transition-colors hover:bg-app-accent/25"
               >
                 EDIT
               </button>
               <button
                 type="button"
                 onClick={() => remove(genres.find((genre) => genre.id === row.id))}
-                className="font-mono text-[9px] text-[#ef4444]"
+                className="rounded-[6px] bg-[#ef4444]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#ef4444] transition-colors hover:bg-[#ef4444]/25"
               >
                 DELETE
               </button>

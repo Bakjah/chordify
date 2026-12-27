@@ -16,21 +16,19 @@ const PATH_TABS = {
   [ROUTES.LIBRARY]: 'Overview',
   [ROUTES.FAVORITES]: 'Favorites',
   [ROUTES.PLAYLISTS]: 'Playlists',
-  [ROUTES.SETLISTS]: 'Setlists',
 }
 
 const TAB_ROUTES = {
   Overview: ROUTES.LIBRARY,
   Favorites: ROUTES.FAVORITES,
   Playlists: ROUTES.PLAYLISTS,
-  Setlists: ROUTES.SETLISTS,
   'Recently Viewed': `${ROUTES.LIBRARY}?tab=Recently+Viewed`,
 }
 
 const TAB_COPY = {
   Overview: {
     title: 'Your Library',
-    subtitle: 'All the songs and setlists you keep close.',
+    subtitle: 'All the songs and playlists you keep close.',
   },
   Favorites: {
     title: 'My Favorites',
@@ -39,10 +37,6 @@ const TAB_COPY = {
   Playlists: {
     title: 'My Playlists',
     subtitle: 'Curated collections of your favourite songs.',
-  },
-  Setlists: {
-    title: 'My Setlists',
-    subtitle: 'Ordered line-ups ready for the stage.',
   },
   'Recently Viewed': {
     title: 'Recently Viewed',
@@ -54,20 +48,18 @@ function LibrarySongCard({ song }) {
   return (
     <Link
       to={ROUTES.SONG_DETAIL(song.id)}
-      className="relative block h-[235px] w-[205px] shrink-0 rounded-[12px] bg-app-card transition-colors hover:bg-app-elevated"
+      className="group flex w-[205px] shrink-0 flex-col rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-app-border hover:bg-app-elevated hover:shadow-lg hover:shadow-black/25"
     >
       <div
-        className="absolute left-[12px] top-[12px] h-[120px] w-[181px] rounded-[8px]"
+        className="flex h-[124px] w-full items-center justify-center rounded-[8px]"
         style={{ backgroundColor: song.artwork || FALLBACK_ARTWORK }}
       >
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[36px] leading-[52px] text-white/80">
-          ♫
-        </span>
+        <span className="font-display text-[36px] leading-none text-white/85">♫</span>
       </div>
-      <p className="absolute left-[14px] top-[147px] text-[14px] font-semibold leading-[20px] text-app-text">
+      <p className="mt-3 truncate text-[14px] font-semibold leading-[20px] text-app-text">
         {song.title}
       </p>
-      <p className="absolute left-[14px] top-[171px] text-[11px] leading-[20px] text-app-muted">
+      <p className="mt-0.5 truncate text-[12px] leading-[18px] text-app-muted">
         {song.artist}
       </p>
     </Link>
@@ -110,30 +102,27 @@ export default function PersonalLibraryPage() {
 
   const [favorites, setFavorites] = useState([])
   const [playlists, setPlaylists] = useState([])
-  const [setlists, setSetlists] = useState([])
   const [history, setHistory] = useState([])
   const [error, setError] = useState('')
-  const [creating, setCreating] = useState(null)
+  const [creating, setCreating] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [saving, setSaving] = useState(false)
 
-  // Koleksi yang sedang dibuka, beserta isi lagunya.
-  const [openCollection, setOpenCollection] = useState(null)
-  const [collectionSongs, setCollectionSongs] = useState([])
+  // Playlist yang sedang dibuka, beserta isi lagunya.
+  const [openPlaylistId, setOpenPlaylistId] = useState(null)
+  const [playlistSongs, setPlaylistSongs] = useState([])
 
   useEffect(() => {
     let aktif = true
     Promise.all([
       libraryService.favorites(),
       libraryService.playlists(),
-      libraryService.setlists(),
       libraryService.history(),
     ])
-      .then(([favorit, daftarPlaylist, daftarSetlist, riwayat]) => {
+      .then(([favorit, daftarPlaylist, riwayat]) => {
         if (!aktif) return
         setFavorites(favorit)
         setPlaylists(daftarPlaylist)
-        setSetlists(daftarSetlist)
         setHistory(riwayat)
         setError('')
       })
@@ -146,8 +135,8 @@ export default function PersonalLibraryPage() {
     }
   }, [])
 
-  const toggleCreate = (type) => {
-    setCreating((current) => (current === type ? null : type))
+  const toggleCreate = () => {
+    setCreating((current) => !current)
     setNewTitle('')
   }
 
@@ -157,109 +146,102 @@ export default function PersonalLibraryPage() {
     if (!title) return
     setSaving(true)
     try {
-      if (creating === 'playlist') {
-        const dibuat = await libraryService.createPlaylist({
-          title,
-          description: '',
-          artwork: '#315a52',
-        })
-        setPlaylists((prev) => [dibuat, ...prev])
-      } else {
-        const dibuat = await libraryService.createSetlist({
-          title,
-          description: '',
-          artwork: '#315a52',
-        })
-        setSetlists((prev) => [dibuat, ...prev])
-      }
-      setCreating(null)
+      const dibuat = await libraryService.createPlaylist({
+        title,
+        description: '',
+        artwork: '#315a52',
+      })
+      setPlaylists((prev) => [dibuat, ...prev])
+      setCreating(false)
       setNewTitle('')
       setError('')
     } catch (err) {
-      setError(getErrorMessage(err, 'Daftar tidak dapat dibuat.'))
+      setError(getErrorMessage(err, 'Playlist tidak dapat dibuat.'))
     } finally {
       setSaving(false)
     }
   }
 
-  const loadCollectionSongs = async (type, id) => {
-    const list =
-      type === 'playlist'
-        ? await libraryService.playlistSongs(id)
-        : await libraryService.setlistSongs(id)
-    return list
-  }
-
-  const toggleCollection = async (type, id) => {
-    if (openCollection?.id === id) {
-      setOpenCollection(null)
+  const togglePlaylist = async (id) => {
+    if (openPlaylistId === id) {
+      setOpenPlaylistId(null)
       return
     }
-    setOpenCollection({ type, id })
+    setPlaylistSongs([])
+    setOpenPlaylistId(id)
     try {
-      setCollectionSongs(await loadCollectionSongs(type, id))
+      setPlaylistSongs(await libraryService.playlistSongs(id))
       setError('')
     } catch (err) {
-      setError(getErrorMessage(err, 'Isi daftar tidak dapat dimuat.'))
+      setError(getErrorMessage(err, 'Isi playlist tidak dapat dimuat.'))
     }
   }
 
-  const removeFromCollection = async (type, id, songId) => {
+  const removeFromPlaylist = async (id, songId) => {
     try {
-      if (type === 'playlist') {
-        await libraryService.removeSongFromPlaylist(id, songId)
-      } else {
-        await libraryService.removeSongFromSetlist(id, songId)
-      }
-      setCollectionSongs(await loadCollectionSongs(type, id))
+      await libraryService.removeSongFromPlaylist(id, songId)
+      setPlaylistSongs(await libraryService.playlistSongs(id))
       // Jumlah lagu pada kartu ikut diperbarui.
-      if (type === 'playlist') {
-        setPlaylists(await libraryService.playlists())
-      } else {
-        setSetlists(await libraryService.setlists())
-      }
+      setPlaylists(await libraryService.playlists())
     } catch (err) {
-      setError(getErrorMessage(err, 'Lagu tidak dapat dihapus dari daftar.'))
+      setError(getErrorMessage(err, 'Lagu tidak dapat dihapus dari playlist.'))
     }
   }
 
-  const deleteCollection = async (type, id, title) => {
-    const label = type === 'playlist' ? 'playlist' : 'setlist'
-    if (!window.confirm(`Hapus ${label} "${title}"?`)) return
+  const renamePlaylist = async (item) => {
+    const title = window.prompt('Nama playlist baru:', item.title)
+    if (title === null) return
+    if (!title.trim()) {
+      setError('Nama playlist tidak boleh kosong.')
+      return
+    }
+    const description = window.prompt('Deskripsi (boleh dikosongkan):', item.description || '')
+    if (description === null) return
+    const payload = {
+      title: title.trim(),
+      description: description.trim(),
+      artwork: item.artwork || FALLBACK_ARTWORK,
+    }
     try {
-      if (type === 'playlist') {
-        await libraryService.deletePlaylist(id)
-        setPlaylists((prev) => prev.filter((item) => item.id !== id))
-      } else {
-        await libraryService.deleteSetlist(id)
-        setSetlists((prev) => prev.filter((item) => item.id !== id))
-      }
-      if (openCollection?.id === id) setOpenCollection(null)
+      const updated = await libraryService.updatePlaylist(item.id, payload)
+      setPlaylists((prev) => prev.map((row) => (row.id === item.id ? { ...row, ...updated } : row)))
       setError('')
     } catch (err) {
-      setError(getErrorMessage(err, 'Daftar tidak dapat dihapus.'))
+      setError(getErrorMessage(err, 'Playlist tidak dapat diubah.'))
     }
   }
 
-  const renderCreateForm = (type) => (
-    <form onSubmit={submitCreate} className="mt-[14px] flex items-center gap-[10px]">
+  const deletePlaylist = async (id, title) => {
+    if (!window.confirm(`Hapus playlist "${title}"?`)) return
+    try {
+      await libraryService.deletePlaylist(id)
+      setPlaylists((prev) => prev.filter((item) => item.id !== id))
+      if (openPlaylistId === id) setOpenPlaylistId(null)
+      setError('')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Playlist tidak dapat dihapus.'))
+    }
+  }
+
+  const renderCreateForm = () => (
+    <form onSubmit={submitCreate} className="mt-4 flex flex-wrap items-center gap-2.5">
       <input
         value={newTitle}
         onChange={(event) => setNewTitle(event.target.value)}
-        placeholder={type === 'playlist' ? 'Nama playlist baru' : 'Nama setlist baru'}
-        className="h-[40px] w-[260px] rounded-[8px] bg-app-elevated px-[14px] text-[13px] leading-[20px] text-app-text outline-none placeholder:text-app-muted"
+        placeholder="Nama playlist baru"
+        className="h-[40px] w-full max-w-[280px] rounded-[8px] border border-app-border/60 bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70"
       />
       <button
         type="submit"
         disabled={saving}
-        className="h-[40px] w-[110px] rounded-[8px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg disabled:opacity-60"
+        className="h-[40px] rounded-[8px] bg-app-accent px-5 text-[12px] font-bold text-app-bg transition-all hover:brightness-110 disabled:opacity-60"
       >
         {saving ? 'Saving…' : 'Create'}
       </button>
       <button
         type="button"
-        onClick={() => setCreating(null)}
-        className="h-[40px] w-[80px] rounded-[8px] bg-app-elevated text-[12px] font-medium leading-[20px] text-app-text"
+        onClick={() => setCreating(false)}
+        className="h-[40px] rounded-[8px] bg-app-elevated px-4 text-[12px] font-medium text-app-text transition-colors hover:bg-[#333333]"
       >
         Cancel
       </button>
@@ -280,14 +262,14 @@ export default function PersonalLibraryPage() {
     </>
   )
 
-  const renderCollections = (collections, type, kosong) => (
+  const renderPlaylists = () => (
     <>
-      {collections.length === 0 ? (
-        <EmptyNote>{kosong}</EmptyNote>
+      {playlists.length === 0 ? (
+        <EmptyNote>Belum ada playlist.</EmptyNote>
       ) : (
         <div className="mt-[10px] flex flex-wrap gap-[20px]">
-          {collections.map((item) => {
-            const expanded = openCollection?.id === item.id
+          {playlists.map((item) => {
+            const expanded = openPlaylistId === item.id
             return (
               <PlaylistCard
                 key={item.id}
@@ -295,20 +277,21 @@ export default function PersonalLibraryPage() {
                 songs={item.songs}
                 artwork={item.artwork || FALLBACK_ARTWORK}
                 expanded={expanded}
-                onToggle={() => toggleCollection(type, item.id)}
-                onDelete={() => deleteCollection(type, item.id, item.title)}
+                onToggle={() => togglePlaylist(item.id)}
+                onRename={() => renamePlaylist(item)}
+                onDelete={() => deletePlaylist(item.id, item.title)}
               >
                 {expanded &&
-                  (collectionSongs.length === 0 ? (
+                  (playlistSongs.length === 0 ? (
                     <p className="py-[6px] text-[12px] leading-[18px] text-app-muted">
-                      Belum ada lagu di daftar ini.
+                      Belum ada lagu di playlist ini.
                     </p>
                   ) : (
-                    collectionSongs.map((song) => (
+                    playlistSongs.map((song) => (
                       <CollectionSongRow
                         key={song.id}
                         song={song}
-                        onRemove={(songId) => removeFromCollection(type, item.id, songId)}
+                        onRemove={(songId) => removeFromPlaylist(item.id, songId)}
                       />
                     ))
                   ))}
@@ -324,22 +307,24 @@ export default function PersonalLibraryPage() {
 
   return (
     <PageShell>
-      <div className="mt-[28px] pb-16">
-        <h1 className="text-[34px] font-bold leading-[46px] text-app-text">{copy.title}</h1>
-        <p className="text-[14px] leading-[20px] text-app-muted">{copy.subtitle}</p>
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+          {copy.title}
+        </h1>
+        <p className="mt-1 text-[14px] leading-[20px] text-app-muted">{copy.subtitle}</p>
 
-        {error && <p className="mt-[12px] text-[13px] text-app-muted">{error}</p>}
+        {error && <p className="mt-3 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <div className="mt-[25px] flex gap-[15px]">
+        <div className="mt-6 flex flex-wrap gap-3">
           {LIBRARY_TABS.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => navigate(TAB_ROUTES[item])}
-              className={`h-[42px] w-[160px] rounded-[9px] text-[13px] font-medium leading-[20px] transition-colors ${
+              className={`h-[40px] rounded-[9px] px-5 text-[13px] font-medium transition-colors ${
                 tab === item
-                  ? 'bg-app-accent text-app-bg'
-                  : 'bg-app-card text-app-text hover:bg-app-elevated'
+                  ? 'bg-app-accent font-semibold text-app-bg'
+                  : 'border border-app-border/40 bg-app-card text-app-text hover:border-app-border hover:bg-app-elevated'
               }`}
             >
               {item}
@@ -356,12 +341,7 @@ export default function PersonalLibraryPage() {
             <h2 className="mt-[45px] text-[22px] font-bold leading-[30px] text-app-text">
               Your Playlists
             </h2>
-            {renderCollections(playlists, 'playlist', 'Belum ada playlist.')}
-
-            <h2 className="mt-[45px] text-[22px] font-bold leading-[30px] text-app-text">
-              Your Setlists
-            </h2>
-            {renderCollections(setlists, 'setlist', 'Belum ada setlist.')}
+            {renderPlaylists()}
           </>
         )}
 
@@ -377,31 +357,14 @@ export default function PersonalLibraryPage() {
               <h2 className="text-[22px] font-bold leading-[30px] text-app-text">Your Playlists</h2>
               <button
                 type="button"
-                onClick={() => toggleCreate('playlist')}
+                onClick={toggleCreate}
                 className="h-[40px] w-[150px] rounded-[8px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg"
               >
                 + New Playlist
               </button>
             </div>
-            {creating === 'playlist' && renderCreateForm('playlist')}
-            {renderCollections(playlists, 'playlist', 'Belum ada playlist.')}
-          </>
-        )}
-
-        {tab === 'Setlists' && (
-          <>
-            <div className="mt-[38px] flex items-center justify-between">
-              <h2 className="text-[22px] font-bold leading-[30px] text-app-text">Your Setlists</h2>
-              <button
-                type="button"
-                onClick={() => toggleCreate('setlist')}
-                className="h-[40px] w-[150px] rounded-[8px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg"
-              >
-                + New Setlist
-              </button>
-            </div>
-            {creating === 'setlist' && renderCreateForm('setlist')}
-            {renderCollections(setlists, 'setlist', 'Belum ada setlist.')}
+            {creating && renderCreateForm()}
+            {renderPlaylists()}
           </>
         )}
 

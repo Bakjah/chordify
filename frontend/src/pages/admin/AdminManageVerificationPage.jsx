@@ -57,15 +57,15 @@ export default function AdminManageVerificationPage() {
 
   return (
     <PageShell>
-      <div className="pb-16">
-        <h1 className="mt-[28px] text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Manage Verification
         </h1>
-        {error && <p className="mt-[10px] text-[12px] leading-[20px] text-[#ef4444]">{error}</p>}
+        {error && <p className="mt-3 text-[12px] text-[#ef4444]">{error}</p>}
         <AdminTable
           columns={COLUMNS}
           rows={tableRows}
-          searchPlaceholder="⌕  Search manage verification..."
+          searchPlaceholder="Search manage verification..."
           renderActions={(row) =>
             row.status === 'PENDING' ? (
               <>
@@ -73,7 +73,7 @@ export default function AdminManageVerificationPage() {
                   type="button"
                   disabled={busyId === row.id}
                   onClick={() => review(row.id, 'APPROVED')}
-                  className="rounded-[6px] bg-[#183c29] px-[10px] py-[5px] text-[10px] font-semibold leading-[16px] text-app-accent disabled:opacity-50"
+                  className="rounded-[6px] bg-[#183c29] px-2.5 py-1 text-[11px] font-semibold text-app-accent transition-colors hover:brightness-110 disabled:opacity-50"
                 >
                   Approve
                 </button>
@@ -81,7 +81,7 @@ export default function AdminManageVerificationPage() {
                   type="button"
                   disabled={busyId === row.id}
                   onClick={() => review(row.id, 'REJECTED')}
-                  className="rounded-[6px] bg-[#4a1f1f] px-[10px] py-[5px] text-[10px] font-semibold leading-[16px] text-[#ef4444] disabled:opacity-50"
+                  className="rounded-[6px] bg-[#4a1f1f] px-2.5 py-1 text-[11px] font-semibold text-[#ef4444] transition-colors hover:brightness-110 disabled:opacity-50"
                 >
                   Reject
                 </button>

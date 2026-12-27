@@ -14,7 +14,7 @@ const COLUMNS = [
 const EMPTY_FORM = { name: '', artwork: '', bio: '' }
 
 const FIELD_CLASS =
-  'h-[42px] w-full rounded-[8px] bg-app-elevated px-[14px] text-[11px] leading-[20px] text-app-text outline-none placeholder:text-app-muted'
+  'mt-1.5 h-[42px] w-full rounded-[8px] border border-transparent bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70'
 
 function truncate(value, limit = 28) {
   if (!value) return '-'
@@ -102,51 +102,51 @@ export default function AdminManageArtistsPage() {
 
   return (
     <PageShell>
-      <div className="pb-16">
-        <h1 className="mt-[28px] text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Manage Artists
         </h1>
 
         <form
           onSubmit={submit}
-          className="mt-[20px] w-[1110px] rounded-[12px] bg-app-card p-[24px]"
+          className="mt-5 rounded-[12px] border border-app-border/50 bg-app-card p-6"
         >
-          <p className="font-mono text-[10px] font-bold leading-[20px] text-app-accent">
+          <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-accent">
             {editingId === null ? 'ADD ARTIST' : 'EDIT ARTIST'}
           </p>
-          <div className="mt-[16px] flex gap-[20px]">
-            <div className="w-[280px]">
-              <label className="text-[11px] leading-[20px] text-app-muted" htmlFor="artist-name">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-[12px] text-app-muted" htmlFor="artist-name">
                 Artist name
               </label>
               <input
                 id="artist-name"
-                className={`${FIELD_CLASS} mt-[6px]`}
+                className={FIELD_CLASS}
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
                 placeholder="e.g. NOAH"
                 required
               />
             </div>
-            <div className="w-[160px]">
-              <label className="text-[11px] leading-[20px] text-app-muted" htmlFor="artist-artwork">
+            <div>
+              <label className="block text-[12px] text-app-muted" htmlFor="artist-artwork">
                 Artwork color
               </label>
               <input
                 id="artist-artwork"
-                className={`${FIELD_CLASS} mt-[6px]`}
+                className={FIELD_CLASS}
                 value={form.artwork}
                 onChange={(event) => setForm({ ...form, artwork: event.target.value })}
                 placeholder="#315a52"
               />
             </div>
-            <div className="flex-1">
-              <label className="text-[11px] leading-[20px] text-app-muted" htmlFor="artist-bio">
+            <div>
+              <label className="block text-[12px] text-app-muted" htmlFor="artist-bio">
                 Bio
               </label>
               <input
                 id="artist-bio"
-                className={`${FIELD_CLASS} mt-[6px]`}
+                className={FIELD_CLASS}
                 value={form.bio}
                 onChange={(event) => setForm({ ...form, bio: event.target.value })}
                 placeholder="Short description"
@@ -154,11 +154,11 @@ export default function AdminManageArtistsPage() {
             </div>
           </div>
 
-          <div className="mt-[20px] flex items-center gap-[12px]">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="submit"
               disabled={saving}
-              className="h-[40px] w-[150px] rounded-[8px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg disabled:opacity-60"
+              className="h-[40px] rounded-[8px] bg-app-accent px-6 text-[12px] font-bold text-app-bg transition-all hover:brightness-110 disabled:opacity-60"
             >
               {saving ? 'Saving…' : editingId === null ? 'Add Artist' : 'Save Changes'}
             </button>
@@ -166,7 +166,7 @@ export default function AdminManageArtistsPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="h-[40px] w-[110px] rounded-[8px] bg-app-elevated text-[12px] font-medium leading-[20px] text-app-text"
+                className="h-[40px] rounded-[8px] bg-app-elevated px-5 text-[12px] font-medium text-app-text transition-colors hover:bg-[#333333]"
               >
                 Cancel
               </button>
@@ -174,25 +174,25 @@ export default function AdminManageArtistsPage() {
           </div>
         </form>
 
-        {error && <p className="mt-[12px] text-[12px] leading-[20px] text-[#ef4444]">{error}</p>}
+        {error && <p className="mt-3 text-[12px] text-[#ef4444]">{error}</p>}
 
         <AdminTable
           columns={COLUMNS}
           rows={rows}
-          searchPlaceholder="⌕  Search manage artists..."
+          searchPlaceholder="Search manage artists..."
           renderActions={(row) => (
             <>
               <button
                 type="button"
                 onClick={() => startEdit(artists.find((artist) => artist.id === row.id))}
-                className="font-mono text-[9px] text-app-accent"
+                className="rounded-[6px] bg-app-accent/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-app-accent transition-colors hover:bg-app-accent/25"
               >
                 EDIT
               </button>
               <button
                 type="button"
                 onClick={() => remove(artists.find((artist) => artist.id === row.id))}
-                className="font-mono text-[9px] text-[#ef4444]"
+                className="rounded-[6px] bg-[#ef4444]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#ef4444] transition-colors hover:bg-[#ef4444]/25"
               >
                 DELETE
               </button>

@@ -46,68 +46,60 @@ export default function AdminDashboardPage() {
 
   return (
     <PageShell>
-      <div className="mt-[28px] pb-16">
-        <h1 className="text-[32px] font-bold leading-[46px] text-app-text">Dashboard overview</h1>
-        <p className="text-[14px] leading-[20px] text-app-muted">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
+          Dashboard overview
+        </h1>
+        <p className="mt-1 text-[14px] leading-[20px] text-app-muted">
           Monitor platform activity and review community submissions.
         </p>
 
-        {error && <p className="mt-[16px] text-[13px] text-app-muted">{error}</p>}
+        {error && <p className="mt-4 text-[13px] text-[#ef4444]">{error}</p>}
 
-        <div className="mt-[40px] flex gap-[20px]">
+        <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {cards.map((stat) => (
             <StatCard key={stat.label} value={stat.value} label={stat.label} />
           ))}
         </div>
 
-        <div className="mt-[35px] flex gap-[25px]">
-          <section className="relative h-[390px] w-[690px] rounded-[12px] bg-app-card">
-            <h2 className="absolute left-[25px] top-[25px] text-[18px] font-semibold leading-[26px] text-app-text">
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <section className="rounded-[12px] border border-app-border/50 bg-app-card p-6">
+            <h2 className="text-[18px] font-semibold leading-[26px] text-app-text">
               Recent activity
             </h2>
-            {(stats?.recentActivity || []).map((item, index) => (
-              <div key={item}>
-                <p
-                  className="absolute left-[25px] text-[12px] leading-[20px] text-app-text"
-                  style={{ top: `${70 + index * 54}px` }}
-                >
+            <div className="mt-4 divide-y divide-app-border/60">
+              {(stats?.recentActivity || []).map((item) => (
+                <p key={item} className="py-3.5 text-[13px] leading-[20px] text-app-text">
                   {item}
                 </p>
-                {index < stats.recentActivity.length - 1 && (
-                  <div
-                    className="absolute left-[25px] h-px w-[610px] bg-app-border"
-                    style={{ top: `${99 + index * 54}px` }}
-                  />
-                )}
-              </div>
-            ))}
-            {stats && stats.recentActivity.length === 0 && (
-              <p className="absolute left-[25px] top-[70px] text-[12px] leading-[20px] text-app-muted">
-                Belum ada aktivitas.
-              </p>
-            )}
+              ))}
+              {stats && stats.recentActivity.length === 0 && (
+                <p className="py-6 text-[13px] leading-[20px] text-app-muted">
+                  Belum ada aktivitas.
+                </p>
+              )}
+            </div>
           </section>
 
-          <section className="relative h-[390px] w-[395px] rounded-[12px] bg-app-card">
-            <h2 className="absolute left-[25px] top-[25px] text-[18px] font-semibold leading-[26px] text-app-text">
+          <section className="rounded-[12px] border border-app-border/50 bg-app-card p-6">
+            <h2 className="text-[18px] font-semibold leading-[26px] text-app-text">
               Needs your attention
             </h2>
-            {queue.map((item, index) => (
-              <div key={item.label}>
-                <p
-                  className="absolute left-[25px] text-[25px] font-bold leading-[36px] text-app-accent"
-                  style={{ top: `${80 + index * 85}px` }}
+            <div className="mt-5 flex flex-col gap-5">
+              {queue.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center gap-4 rounded-[10px] bg-app-elevated/60 px-4 py-3.5"
                 >
-                  {item.value}
-                </p>
-                <p
-                  className="absolute left-[95px] text-[12px] leading-[20px] text-app-text"
-                  style={{ top: `${88 + index * 85}px` }}
-                >
-                  {item.label}
-                </p>
-              </div>
-            ))}
+                  <p className="min-w-[44px] text-[26px] font-bold leading-none text-app-accent">
+                    {item.value}
+                  </p>
+                  <p className="text-[13px] font-medium leading-[20px] text-app-text">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </div>
           </section>
         </div>
       </div>

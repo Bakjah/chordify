@@ -89,116 +89,129 @@ export default function SongLibraryPage() {
 
   return (
     <PageShell>
-    <div className="mt-[28px] pb-16">
-      <h1 className="text-[34px] font-bold leading-[46px] text-app-text">Song Library</h1>
-      <p className="text-[15px] leading-[22px] text-app-muted">
-        Explore guitar-ready songs from the Chordify community.
-      </p>
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[34px]">
+          Song Library
+        </h1>
+        <p className="mt-1 text-[14px] leading-[22px] text-app-muted sm:text-[15px]">
+          Explore guitar-ready songs from the Chordify community.
+        </p>
 
-      <div className="mt-[22px] flex gap-[15px]">
-        <SearchField
-          value={keyword}
-          onChange={setKeyword}
-          onSubmit={() => setKeyword(keyword)}
-          placeholder="Search by song title or artist"
-          className="h-[50px] flex-1 rounded-[10px] bg-app-card pl-[22px]"
-          inputClassName="text-[14px]"
-        />
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <SearchField
+            value={keyword}
+            onChange={setKeyword}
+            onSubmit={() => setKeyword(keyword)}
+            placeholder="Search by song title or artist"
+            className="h-[48px] flex-1 rounded-[10px] border border-app-border/60 bg-app-card px-5 transition-colors focus-within:border-app-accent/70"
+            inputClassName="text-[14px]"
+          />
 
-        <label className="relative flex h-[50px] w-[175px] shrink-0 items-center rounded-[10px] bg-app-card px-[20px]">
-          <select
-            value={genre}
-            onChange={(event) => setGenre(event.target.value)}
-            className="w-full appearance-none bg-transparent text-[14px] text-app-text outline-none"
-          >
-            <option value={ALL_GENRES} className="bg-app-card">
-              Genre
-            </option>
-            {genres.map((item) => (
-              <option key={item} value={item} className="bg-app-card">
+          <div className="flex gap-3">
+            <label className="relative flex h-[48px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:w-[170px] sm:flex-none">
+              <select
+                value={genre}
+                onChange={(event) => setGenre(event.target.value)}
+                className="w-full appearance-none bg-transparent pr-5 text-[13px] text-app-text outline-none"
+              >
+                <option value={ALL_GENRES} className="bg-app-card">
+                  Genre
+                </option>
+                {genres.map((item) => (
+                  <option key={item} value={item} className="bg-app-card">
+                    {item}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-4 text-[13px] text-app-muted">▾</span>
+            </label>
+
+            <label className="relative flex h-[48px] flex-1 items-center rounded-[10px] border border-app-border/60 bg-app-card px-4 transition-colors focus-within:border-app-accent/70 sm:w-[195px] sm:flex-none">
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                className="w-full appearance-none bg-transparent pr-5 text-[13px] text-app-text outline-none"
+              >
+                {SORTS.map((item) => (
+                  <option key={item} value={item} className="bg-app-card">
+                    {item}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-4 text-[13px] text-app-muted">▾</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          {[ALL_GENRES, ...genres].map((item) => {
+            const active = genre === item
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setGenre(item)}
+                className={`font-mono text-[11px] font-semibold leading-[22px] transition-colors ${
+                  active
+                    ? 'text-app-text underline decoration-app-accent decoration-2 underline-offset-[6px]'
+                    : 'text-app-accent hover:text-app-text'
+                }`}
+              >
                 {item}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-[20px] text-[14px] text-app-text">▾</span>
-        </label>
+              </button>
+            )
+          })}
+        </div>
 
-        <label className="relative flex h-[50px] w-[215px] shrink-0 items-center rounded-[10px] bg-app-card px-[20px]">
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value)}
-            className="w-full appearance-none bg-transparent text-[14px] text-app-text outline-none"
-          >
-            {SORTS.map((item) => (
-              <option key={item} value={item} className="bg-app-card">
-                {item}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-[20px] text-[14px] text-app-text">▾</span>
-        </label>
-      </div>
+        {error && <p className="mt-5 text-[13px] text-app-muted">{error}</p>}
 
-      <div className="mt-[31px] flex gap-[26px]">
-        {[ALL_GENRES, ...genres].map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setGenre(item)}
-            className={`font-mono text-[11px] leading-[20px] ${
-              genre === item ? 'text-app-text' : 'text-app-accent'
-            }`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="mt-[20px] text-[13px] text-app-muted">{error}</p>}
-
-      <div className="mt-[25px] flex flex-col gap-[16px]">
-        {visibleSongs.map((song) => (
-          <Link
-            key={song.id}
-            to={ROUTES.SONG_DETAIL(song.id)}
-            className="relative flex h-[80px] w-full items-center rounded-[10px] bg-app-card px-[14px] transition-colors hover:bg-app-elevated"
-          >
-            <div
-              className="flex size-[60px] shrink-0 items-center justify-center rounded-[8px]"
-              style={{ backgroundColor: song.artwork }}
+        <div className="mt-6 flex flex-col gap-3">
+          {visibleSongs.map((song) => (
+            <Link
+              key={song.id}
+              to={ROUTES.SONG_DETAIL(song.id)}
+              className="group flex items-center gap-4 rounded-[12px] border border-app-border/40 bg-app-card p-3.5 transition-all duration-150 hover:border-app-border hover:bg-app-elevated"
             >
-              <span className="font-display text-[24px] font-bold leading-none text-white">♫</span>
-            </div>
+              <div
+                className="flex size-[54px] shrink-0 items-center justify-center rounded-[8px]"
+                style={{ backgroundColor: song.artwork }}
+              >
+                <span className="font-display text-[22px] font-bold leading-none text-white">♫</span>
+              </div>
 
-            <div className="ml-[16px] min-w-0 flex-1">
-              <p className="truncate text-[15px] font-semibold leading-[22px] text-app-text">
-                {song.title}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold leading-[22px] text-app-text transition-colors group-hover:text-app-accent">
+                  {song.title}
+                </p>
+                <p className="truncate text-[12px] leading-[18px] text-app-muted">{song.artist}</p>
+              </div>
+
+              <p className="hidden w-[110px] shrink-0 truncate text-[12px] text-app-muted md:block">
+                {song.genre}
               </p>
-              <p className="truncate text-[12px] leading-[20px] text-app-muted">{song.artist}</p>
-            </div>
+              <p className="hidden w-[96px] shrink-0 font-mono text-[12px] text-app-text sm:block">
+                {song.key}
+              </p>
+              <p className="hidden w-[110px] shrink-0 text-[12px] text-app-muted lg:block">
+                {song.difficulty}
+              </p>
+              <p
+                className={`hidden w-[180px] shrink-0 truncate text-right text-[11px] font-medium xl:block ${
+                  song.verified ? 'text-app-verified' : 'text-app-muted'
+                }`}
+              >
+                {song.verified ? '✓ Official Artist' : song.contributor}
+              </p>
+            </Link>
+          ))}
 
-            <p className="w-[130px] shrink-0 text-[12px] leading-[20px] text-app-muted">{song.genre}</p>
-            <p className="w-[110px] shrink-0 font-mono text-[12px] leading-[20px] text-app-text">
-              {song.key}
+          {!loading && !error && visibleSongs.length === 0 && (
+            <p className="rounded-[12px] border border-app-border/40 bg-app-card/50 py-10 text-center text-[14px] text-app-muted">
+              Belum ada lagu yang cocok.
             </p>
-            <p className="w-[130px] shrink-0 text-[12px] leading-[20px] text-app-muted">
-              {song.difficulty}
-            </p>
-            <p
-              className={`w-[260px] shrink-0 text-[11px] font-medium leading-[20px] ${
-                song.verified ? 'text-app-verified' : 'text-app-muted'
-              }`}
-            >
-              {song.verified ? '✓ Official Artist' : song.contributor}
-            </p>
-          </Link>
-        ))}
-
-        {!loading && !error && visibleSongs.length === 0 && (
-          <p className="text-[14px] leading-[22px] text-app-muted">Belum ada lagu yang cocok.</p>
-        )}
+          )}
+        </div>
       </div>
-    </div>
     </PageShell>
   )
 }

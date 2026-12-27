@@ -61,87 +61,102 @@ export default function VerificationRequestPage() {
 
   return (
     <PageShell>
-      <div className="mt-[28px] pb-16">
-        <h1 className="text-[32px] font-bold leading-[46px] text-app-text">
+      <div className="mt-6 pb-16">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-app-text sm:text-[32px]">
           Get your verified badge
         </h1>
-        <p className="text-[14px] leading-[20px] text-app-muted">
+        <p className="mt-1 text-[14px] leading-[20px] text-app-muted">
           Help the community recognize your musical identity.
         </p>
 
-        <div className="mt-[30px] flex gap-[30px]">
-          <form className="relative h-[680px] w-[760px] rounded-[14px] bg-app-card" onSubmit={handleSubmit}>
-            <p className="absolute left-[30px] top-[30px] font-mono text-[10px] font-bold leading-[20px] text-app-accent">
-              VERIFICATION CATEGORY
-            </p>
+        <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <form
+            className="flex flex-col gap-5 rounded-[14px] border border-app-border/50 bg-app-card p-6 sm:p-7"
+            onSubmit={handleSubmit}
+          >
+            <div>
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-accent">
+                VERIFICATION CATEGORY
+              </p>
 
-            {VERIFICATION_CATEGORIES.map((item, index) => {
-              const selected = category === item
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setCategory(item)}
-                  className={`absolute left-[30px] flex h-[42px] w-[690px] items-center rounded-[8px] px-[18px] text-[12px] font-medium leading-[20px] ${
-                    selected ? 'bg-[#183c29] text-app-accent' : 'bg-app-elevated text-app-text'
-                  }`}
-                  style={{ top: `${60 + index * 54}px` }}
-                >
-                  {selected ? '◉' : '○'}&nbsp; {item}
-                </button>
-              )
-            })}
+              <div className="mt-3 flex flex-col gap-2.5">
+                {VERIFICATION_CATEGORIES.map((item) => {
+                  const selected = category === item
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCategory(item)}
+                      className={`flex h-[44px] w-full items-center gap-2.5 rounded-[8px] border px-4 text-left text-[13px] font-medium transition-colors ${
+                        selected
+                          ? 'border-app-accent/50 bg-[#183c29] text-app-accent'
+                          : 'border-transparent bg-app-elevated text-app-text hover:border-app-border'
+                      }`}
+                    >
+                      <span>{selected ? '◉' : '○'}</span>
+                      <span>{item}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
 
-            <label
-              className="absolute left-[30px] top-[295px] text-[12px] font-medium leading-[20px] text-app-text"
-              htmlFor="proof-description"
-            >
-              Proof description
-            </label>
-            <textarea
-              id="proof-description"
-              value={proof}
-              onChange={(event) => setProof(event.target.value)}
-              placeholder="Describe your role, official releases, or musical credits."
-              className="absolute left-[30px] top-[320px] h-[70px] w-[690px] resize-none rounded-[8px] bg-app-elevated p-[16px] text-[12px] leading-[20px] text-app-text outline-none placeholder:text-app-muted"
-            />
+            <div>
+              <label
+                className="block text-[12px] font-medium leading-[20px] text-app-text"
+                htmlFor="proof-description"
+              >
+                Proof description
+              </label>
+              <textarea
+                id="proof-description"
+                value={proof}
+                onChange={(event) => setProof(event.target.value)}
+                placeholder="Describe your role, official releases, or musical credits."
+                className="mt-1.5 h-[96px] w-full resize-none rounded-[8px] border border-transparent bg-app-elevated p-3.5 text-[13px] leading-[20px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70"
+              />
+            </div>
 
-            <label
-              className="absolute left-[30px] top-[410px] text-[12px] font-medium leading-[20px] text-app-text"
-              htmlFor="proof-url"
-            >
-              Proof URL
-            </label>
-            <input
-              id="proof-url"
-              value={proofUrl}
-              onChange={(event) => setProofUrl(event.target.value)}
-              placeholder="https://official-website.com/artist"
-              className="absolute left-[30px] top-[435px] h-[42px] w-[690px] rounded-[8px] bg-app-elevated pl-[16px] text-[11px] leading-[20px] text-app-text outline-none placeholder:text-app-muted"
-            />
+            <div>
+              <label
+                className="block text-[12px] font-medium leading-[20px] text-app-text"
+                htmlFor="proof-url"
+              >
+                Proof URL
+              </label>
+              <input
+                id="proof-url"
+                value={proofUrl}
+                onChange={(event) => setProofUrl(event.target.value)}
+                placeholder="https://official-website.com/artist"
+                className="mt-1.5 h-[44px] w-full rounded-[8px] border border-transparent bg-app-elevated px-3.5 text-[13px] text-app-text outline-none transition-colors placeholder:text-app-muted focus:border-app-accent/70"
+              />
+            </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="absolute left-[30px] top-[510px] h-[44px] w-[190px] rounded-[9px] bg-app-accent text-[12px] font-bold leading-[20px] text-app-bg disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting ? 'Submitting…' : 'Submit Request'}
-            </button>
+            <div className="pt-1">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-[44px] w-full rounded-[9px] bg-app-accent px-6 text-[13px] font-bold text-app-bg transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-[190px]"
+              >
+                {submitting ? 'Submitting…' : 'Submit Request'}
+              </button>
 
-            {error && (
-              <p className="absolute left-[30px] top-[566px] text-[11px] leading-[18px] text-[#ef4444]">{error}</p>
-            )}
-            {notice && (
-              <p className="absolute left-[30px] top-[566px] text-[11px] leading-[18px] text-app-accent">{notice}</p>
-            )}
+              {error && (
+                <p className="mt-3 text-[12px] leading-[18px] text-[#ef4444]">{error}</p>
+              )}
+              {notice && (
+                <p className="mt-3 text-[12px] leading-[18px] text-app-accent">{notice}</p>
+              )}
+            </div>
           </form>
 
-          <div className="flex flex-col gap-[25px]">
-            <aside className="relative h-[210px] w-[320px] rounded-[12px] bg-app-card">
-              <p className="absolute left-[24px] top-[26px] font-mono text-[10px] font-bold leading-[20px] text-app-accent">
+          <div className="flex flex-col gap-5">
+            <aside className="rounded-[12px] border border-app-border/50 bg-app-card p-6">
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-accent">
                 HOW IT WORKS
               </p>
-              <ol className="absolute left-[24px] top-[60px] text-[13px] leading-[26px] text-app-muted">
+              <ol className="mt-3.5 flex flex-col gap-2 text-[13px] leading-[20px] text-app-muted">
                 <li>1. Choose the category that fits.</li>
                 <li>2. Add credible proof and links.</li>
                 <li>3. Admin reviews your request.</li>
@@ -149,28 +164,28 @@ export default function VerificationRequestPage() {
               </ol>
             </aside>
 
-            <aside className="relative h-[150px] w-[320px] rounded-[12px] bg-app-card">
-              <p className="absolute left-[24px] top-[23px] font-mono text-[10px] font-bold leading-[20px] text-app-muted">
+            <aside className="rounded-[12px] border border-app-border/50 bg-app-card p-6">
+              <p className="font-mono text-[10px] font-bold tracking-[0.06em] text-app-muted">
                 CURRENT APPLICATION
               </p>
               {latest && statusStyle ? (
-                <>
-                  <div className={`absolute left-[24px] top-[55px] h-[28px] rounded-[14px] px-[19px] ${statusStyle.chip}`}>
-                    <p className={`font-mono text-[9px] font-bold leading-[28px] ${statusStyle.text}`}>
-                      {latest.status}
-                    </p>
-                  </div>
-                  <p className="absolute left-[24px] top-[93px] text-[10px] leading-[20px] text-app-muted">
+                <div className="mt-3.5">
+                  <span
+                    className={`inline-flex h-[28px] items-center rounded-full px-4 font-mono text-[10px] font-bold tracking-wide ${statusStyle.chip} ${statusStyle.text}`}
+                  >
+                    {latest.status}
+                  </span>
+                  <p className="mt-2.5 text-[11px] leading-[18px] text-app-muted">
                     Submitted {formatDate(latest.createdAt)}
                   </p>
                   {latest.adminNote && (
-                    <p className="absolute left-[24px] top-[113px] w-[272px] text-[10px] leading-[16px] text-app-muted">
+                    <p className="mt-1.5 text-[11px] leading-[17px] text-app-muted">
                       {latest.adminNote}
                     </p>
                   )}
-                </>
+                </div>
               ) : (
-                <p className="absolute left-[24px] top-[58px] text-[11px] leading-[20px] text-app-muted">
+                <p className="mt-3 text-[12px] leading-[20px] text-app-muted">
                   Belum ada pengajuan.
                 </p>
               )}

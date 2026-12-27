@@ -7,33 +7,35 @@ export default function ReportSongModal({ onClose, onSubmit }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-[640px] rounded-[16px] border border-[#474747] bg-app-card px-[28px] pb-[24px] pt-[28px]"
+        className="w-full max-w-[600px] rounded-[16px] border border-[#474747] bg-app-card p-6 shadow-2xl shadow-black/60 sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-col gap-[6px]">
-          <h2 className="text-[24px] font-semibold leading-[36px] text-app-text">Report this song</h2>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-[22px] font-semibold leading-tight text-app-text sm:text-[24px]">
+            Report this song
+          </h2>
           <p className="text-[13px] leading-[20px] text-[#adadad]">
             Tell the moderation team what is wrong with this song entry.
           </p>
         </div>
 
-        <p className="mt-[14px] text-[14px] font-semibold leading-[21px] text-[#ebebeb]">
+        <p className="mt-5 text-[13px] font-semibold leading-[20px] text-[#ebebeb]">
           Why are you reporting this song?
         </p>
-        <div className="mt-[14px] flex flex-wrap gap-[8px]">
+        <div className="mt-3 flex flex-wrap gap-2">
           {REPORT_CATEGORIES.map((item) => (
             <button
               key={item.value}
               type="button"
               onClick={() => setCategory(item.value)}
-              className={`rounded-[8px] border px-[12px] py-[10px] text-left text-[11px] leading-[20px] ${
+              className={`rounded-[8px] border px-3 py-2 text-left text-[12px] leading-[18px] transition-colors ${
                 category === item.value
-                  ? 'border-app-accent bg-app-accent/10 text-app-accent'
-                  : 'border-[#4f4f4f] bg-[#303030] text-[#e0e0e0]'
+                  ? 'border-app-accent bg-app-accent/15 text-app-accent'
+                  : 'border-[#4f4f4f] bg-[#303030] text-[#e0e0e0] hover:border-[#6a6a6a] hover:bg-[#383838]'
               }`}
             >
               {item.label}
@@ -41,21 +43,21 @@ export default function ReportSongModal({ onClose, onSubmit }) {
           ))}
         </div>
 
-        <p className="mt-[14px] text-[14px] font-semibold leading-[21px] text-[#ebebeb]">
+        <p className="mt-5 text-[13px] font-semibold leading-[20px] text-[#ebebeb]">
           Additional details
         </p>
         <textarea
           value={details}
           onChange={(event) => setDetails(event.target.value)}
           placeholder="Describe the issue and include any useful context..."
-          className="mt-[14px] h-[116px] w-full resize-none rounded-[8px] border border-[#474747] bg-[#1a1a1a] p-[13px] text-[12px] leading-[20px] text-app-text outline-none placeholder:text-[#878787]"
+          className="mt-2.5 h-[116px] w-full resize-none rounded-[8px] border border-[#474747] bg-[#1a1a1a] p-3 text-[13px] leading-[20px] text-app-text outline-none transition-colors placeholder:text-[#878787] focus:border-app-accent"
         />
 
-        <div className="mt-[8px] flex justify-end gap-[12px] pt-[8px]">
+        <div className="mt-5 flex justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[8px] bg-[#333333] px-[18px] py-[11px] text-[12px] font-semibold leading-[20px] text-[#f0f0f0]"
+            className="rounded-[8px] bg-[#333333] px-4 py-2.5 text-[12px] font-semibold text-[#f0f0f0] transition-colors hover:bg-[#3f3f3f]"
           >
             Cancel
           </button>
@@ -63,7 +65,7 @@ export default function ReportSongModal({ onClose, onSubmit }) {
             type="button"
             disabled={!category}
             onClick={() => onSubmit({ category, details })}
-            className="rounded-[8px] bg-[#1cb854] px-[18px] py-[11px] text-[12px] font-semibold leading-[20px] text-[#0a140d] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-[8px] bg-[#1cb854] px-4 py-2.5 text-[12px] font-semibold text-[#0a140d] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Submit report
           </button>

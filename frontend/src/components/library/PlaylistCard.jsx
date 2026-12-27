@@ -8,6 +8,7 @@ export default function PlaylistCard({
   expanded = false,
   onToggle,
   onDelete,
+  onRename,
   children,
 }) {
   // Area daftar lagu yang sudah terbuka punya link dan tombol sendiri, jadi
@@ -30,7 +31,7 @@ export default function PlaylistCard({
           open()
         }
       }}
-      className="w-[250px] cursor-pointer rounded-[12px] bg-app-card p-[12px] transition-colors hover:bg-app-elevated"
+      className="w-full max-w-[280px] cursor-pointer rounded-[12px] border border-app-border/40 bg-app-card p-3 transition-all duration-200 hover:border-app-border hover:bg-app-elevated"
     >
       <div className="flex items-start gap-[10px]">
         <span
@@ -44,6 +45,21 @@ export default function PlaylistCard({
           </span>
           <span className="block text-[11px] leading-[20px] text-app-muted">{songs} songs</span>
         </span>
+
+        {onRename && (
+          <button
+            type="button"
+            onClick={(event) => {
+              stop(event)
+              onRename()
+            }}
+            aria-label={`Ubah ${title}`}
+            title="Ubah nama & deskripsi"
+            className="h-[24px] w-[24px] shrink-0 rounded-[6px] text-[12px] leading-[24px] text-app-muted hover:bg-app-elevated hover:text-app-accent"
+          >
+            ✎
+          </button>
+        )}
 
         {onDelete && (
           <button

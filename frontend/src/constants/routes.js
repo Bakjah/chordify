@@ -11,7 +11,6 @@ export const ROUTES = {
   LIBRARY: '/library',
   FAVORITES: '/favorites',
   PLAYLISTS: '/playlists',
-  SETLISTS: '/setlists',
   CONTRIBUTIONS: '/contributions',
   ADD_SONG: '/songs/new',
   EDIT_SONG: (id = ':id') => `/songs/${id}/edit`,

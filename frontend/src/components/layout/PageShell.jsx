@@ -1,5 +1,15 @@
-// Wrapper konten aplikasi. `wide` memakai padding yang lebih rapat, dipakai
-// halaman Song Detail yang panelnya lebih lebar daripada halaman lain.
+// Wrapper konten aplikasi yang responsif di desktop, tablet, dan mobile.
+// `wide` memberi ruang horizontal lebih lega untuk halaman Song Detail.
 export default function PageShell({ children, wide = false }) {
-  return <div className={wide ? 'pl-[24px] pr-[30px]' : 'pl-[34px] pr-[60px]'}>{children}</div>
+  return (
+    <div
+      className={
+        wide
+          ? 'mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8'
+          : 'mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-9'
+      }
+    >
+      {children}
+    </div>
+  )
 }

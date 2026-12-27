@@ -18,34 +18,41 @@ export default function Sidebar() {
   return (
     // Sticky + self-start: sidebar tetap menempel di kiri layar saat halaman
     // digulir, dan ikut tinggi layar penuh supaya warnanya menutup sisi kiri.
-    <aside className="hidden h-screen w-[236px] shrink-0 self-start flex-col overflow-y-auto bg-app-sidebar lg:sticky lg:top-0 lg:flex">
-      <div className="px-[26px] pt-[26px]">
-        <p className="text-[25px] font-bold leading-[36px] text-app-text">CHORDIFY</p>
-        <p className="mt-[-2px] h-[20px] font-mono text-[9px] font-bold leading-[20px] text-app-accent">
+    <aside className="hidden h-screen w-[240px] shrink-0 self-start flex-col overflow-y-auto border-r border-app-border/60 bg-app-sidebar lg:sticky lg:top-0 lg:flex">
+      <div className="px-6 pt-7">
+        <p className="text-[24px] font-bold tracking-tight leading-tight text-app-text">CHORDIFY</p>
+        <p className="mt-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-app-accent">
           YOUR GUITAR CHORD LIBRARY
         </p>
       </div>
 
-      <div className="mx-[24px] mt-[12px] h-px w-[188px] bg-app-border" />
+      <div className="mx-6 mt-4 h-px bg-app-border/70" />
 
-      <nav className="mt-[25px] flex flex-col">
+      <nav className="mt-5 flex flex-col gap-1 px-4 pb-6">
         {MEMBER_NAV.map((item) => {
           const active = isActive(item)
-          const base =
-            'absolute left-[16px] right-[16px] top-0 flex h-[38px] items-center rounded-[8px] pl-[12px] text-[13px] font-medium leading-[20px]'
-          const tone = active ? 'bg-app-card text-app-accent' : 'text-app-muted'
           return (
-            <NavLink key={item.label} to={item.to} className="relative block h-[43px]">
-              <span className={`${base} ${tone}`}>
-                <span className="whitespace-pre">{active ? '●  ' : '   '}</span>
-                {item.label}
-                {item.badge && unread > 0 && (
-                  <span
-                    title={`${unread} notifikasi belum dibaca`}
-                    className="absolute right-[8px] top-[15px] size-[8px] rounded-full bg-[#ef4444]"
-                  />
-                )}
-              </span>
+            <NavLink
+              key={item.label}
+              to={item.to}
+              className={`group relative flex h-[40px] items-center gap-2.5 rounded-[8px] px-3 text-[13px] font-medium transition-colors ${
+                active
+                  ? 'bg-app-card text-app-accent'
+                  : 'text-app-muted hover:bg-app-card/50 hover:text-app-text'
+              }`}
+            >
+              <span
+                className={`size-1.5 shrink-0 rounded-full transition-opacity ${
+                  active ? 'bg-app-accent opacity-100' : 'bg-app-muted opacity-0 group-hover:opacity-40'
+                }`}
+              />
+              <span className="truncate">{item.label}</span>
+              {item.badge && unread > 0 && (
+                <span
+                  title={`${unread} notifikasi belum dibaca`}
+                  className="ml-auto size-2 shrink-0 rounded-full bg-[#ef4444]"
+                />
+              )}
             </NavLink>
           )
         })}

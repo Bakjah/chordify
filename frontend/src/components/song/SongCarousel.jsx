@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 const STEP = 225
 
 const ARROW_BUTTON =
-  'flex size-[30px] items-center justify-center rounded-full bg-app-card text-[16px] leading-none text-app-text transition-colors hover:bg-app-elevated disabled:opacity-35 disabled:hover:bg-app-card'
+  'flex size-[32px] items-center justify-center rounded-full border border-app-border/60 bg-app-card text-[16px] leading-none text-app-text transition-colors hover:border-app-border hover:bg-app-elevated disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-app-card'
 
 /**
  * Baris kartu lagu yang digeser mendatar.
@@ -77,7 +77,7 @@ export default function SongCarousel({ title, action, children }) {
           bisa menjulang sampai tepi kanan layar. */}
       <div
         ref={trackRef}
-        className="no-scrollbar -mr-[60px] mt-[8px] flex gap-[20px] overflow-x-auto scroll-smooth pr-[60px]"
+        className="no-scrollbar mt-3 flex gap-5 overflow-x-auto scroll-smooth pb-2 pt-0.5"
       >
         {children}
       </div>
